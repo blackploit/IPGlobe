@@ -37,6 +37,7 @@ def bounding_boxes(latitude, longitude, radius):
 
 def resolve_place(path, query, country=None, place_id=None):
     with closing(readonly(path)) as connection:
+        connection.create_function("normalize", 1, normalize, deterministic=True)
         if place_id:
             rows = connection.execute("SELECT * FROM places WHERE id=?", (place_id,)).fetchall()
         else:
@@ -54,8 +55,14 @@ def resolve_place(path, query, country=None, place_id=None):
                     raise IPGlobeError(f"Unknown country: {country}. Use its two-letter ISO code.")
                 sql += " AND p.country=?"
                 params.append(row["code"])
-            sql += " ORDER BY p.population DESC, p.id LIMIT 11"
+            sql += (
+                " ORDER BY CASE WHEN normalize(p.name)=? THEN 0 ELSE 1 END, p.population DESC, p.id LIMIT 11"
+            )
+            params.append(normalize(query))
             rows = connection.execute(sql, params).fetchall()
+            canonical = [row for row in rows if normalize(row["name"]) == normalize(query)]
+            if canonical:
+                rows = canonical
         if not rows:
             raise IPGlobeError(f"Place not found: {query}. Use coordinates or a GeoNames place ID.")
         if len(rows) > 1:
@@ -178,6 +185,9 @@ def enrich(result, snapshots):
                         context = {
                             "source": source.id,
                             "version": state["version"],
+                            "snapshot": state["fingerprint"],
+                            "lookup_ip": address,
+                            "scope": "First address of the geographic interval only",
                             "license": source.license,
                             "attribution": source.attribution,
                             "asn": row["asn"],

@@ -34,6 +34,8 @@ class Reporter:
             console=self.console,
             disable=quiet or not self.console.is_terminal,
             refresh_per_second=5,
+            redirect_stdout=False,
+            redirect_stderr=False,
         )
         self.last_log = {}
 

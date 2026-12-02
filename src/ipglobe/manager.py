@@ -149,7 +149,11 @@ class Manager:
                     else state.get("checked_timestamp", 0)
                 )
                 wait = 600 if state.get("last_error") else source.refresh_hours * 3600
-                if due_only and self.snapshot(source.id) and time.time() - last < wait:
+                if (
+                    due_only
+                    and (self.snapshot(source.id) or state.get("last_error"))
+                    and time.time() - last < wait
+                ):
                     continue
                 directory = self.directory / "sources" / source.id
                 directory.mkdir(parents=True, exist_ok=True)

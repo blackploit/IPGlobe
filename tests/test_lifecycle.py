@@ -100,3 +100,22 @@ def test_dataset_checksum_checked_after_streaming(tmp_path, reporter):
     )
     with pytest.raises(IPGlobeError, match="SHA-256"):
         build_database(tmp_path / "bad.sqlite3", SOURCES["dbip-city"], [(artifact, data, {})], reporter)
+
+
+def test_interactive_progress_never_redirects_json_stdout(monkeypatch, capsys):
+    import io
+
+    from rich.console import Console
+
+    from ipglobe.progress import Reporter
+
+    terminal = io.StringIO()
+    monkeypatch.setattr(
+        "ipglobe.progress.Console", lambda **kwargs: Console(file=terminal, force_terminal=True, width=170)
+    )
+    with Reporter() as reporter:
+        task = reporter.task("Downloading a dataset", total=1024)
+        reporter.advance(task, 1024)
+        print(json.dumps({"results": [1]}))
+    assert json.loads(capsys.readouterr().out) == {"results": [1]}
+    assert "Downloading" in terminal.getvalue()

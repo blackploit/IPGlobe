@@ -34,7 +34,7 @@ def read_metadata(url, limit=2_000_000):
             if len(body) > limit:
                 raise IPGlobeError("Source metadata exceeds the size limit.")
             return body.decode("utf-8-sig")
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, http.client.HTTPException) as exc:
             if isinstance(exc, urllib.error.HTTPError) and exc.code < 500 and exc.code != 429:
                 raise IPGlobeError(f"Metadata request failed: {exc}") from exc
             if attempt == 2:

@@ -95,3 +95,20 @@ def test_invalid_coordinates_are_reported_without_inventing_a_location(snapshot)
     assert state["stats"]["invalid_coordinates"] == 1
     with closing(readonly(database)) as connection:
         assert connection.execute("SELECT count(*) FROM spatial").fetchone()[0] == 1
+
+
+def test_canonical_city_name_precedes_an_alias(tmp_path):
+    import sqlite3
+
+    database = tmp_path / "places.sqlite3"
+    with sqlite3.connect(database) as connection:
+        connection.executescript("""
+            CREATE TABLE countries (code TEXT, normalized TEXT);
+            INSERT INTO countries VALUES ('GB','united kingdom');
+            CREATE TABLE places (id INTEGER, name TEXT, country TEXT, latitude REAL, longitude REAL, population INTEGER);
+            INSERT INTO places VALUES (1,'London','GB',51.5,-0.1,100);
+            INSERT INTO places VALUES (2,'City of London','GB',51.5,-0.09,1000);
+            CREATE TABLE place_names (name TEXT,place_id INTEGER);
+            INSERT INTO place_names VALUES ('london',1),('london',2);
+        """)
+    assert resolve_place(database, "London, GB")["id"] == 1

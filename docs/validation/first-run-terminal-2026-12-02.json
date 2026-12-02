@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-02T22:50:25.861610+00:00",
+  "elapsed_seconds": 56.98,
+  "scenario": "Empty data directory; first query with DB-IP City enabled; complete real publisher download and import. Other defaults qualified separately.",
+  "checks": {
+    "first_run_notice": true,
+    "percentage": true,
+    "elapsed_column": true,
+    "remaining_column": true,
+    "stdout_is_clean_json": true,
+    "query_returned_real_observations": true
+  },
+  "dataset_version": "2026-12",
+  "dataset_records": 7524275,
+  "download_bytes": 84542583,
+  "download_sha256": "2abbd3e236894e0ac2e4c618da9a9eb107409a9a672dc6cdb23537bb08882584",
+  "matched_observations": 11411,
+  "temporary_data_removed": true
+}

@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-12-02T22:50:07.742910+00:00",
+  "all_snapshots_unchanged": true,
+  "sources_checked": 9,
+  "sources_up_to_date": 9,
+  "conditional_cache_hits": 11,
+  "reimports": 0,
+  "source_fingerprints_unchanged": {
+    "dbip-city": true,
+    "dbip-asn": true,
+    "ipapi": true,
+    "ipgeo-community": true,
+    "iptoasn": true,
+    "iplocate-country": true,
+    "iplocate-asn": true,
+    "ipscope": true,
+    "geonames": true
+  }
+}
