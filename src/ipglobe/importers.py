@@ -135,6 +135,11 @@ def records(source, stream):
                 yield Record(row[0], row[1], row[3], asn=asn(row[2]), organization=row[4])
         return
     reader = csv.DictReader(stream)
+    # The publisher's current files use snake_case, while its documented
+    # example uses camelCase. Accept these two explicit schema spellings.
+    if sid == "ipapi" and reader.fieldnames:
+        aliases = {"start_ip": "startIp", "end_ip": "endIp", "country_code": "countryCode"}
+        reader.fieldnames = [aliases.get(name, name) for name in reader.fieldnames]
     required = {
         "ipapi": {"startIp", "endIp", "latitude", "longitude", "countryCode", "city"},
         "ipgeo-community": {"network", "latitude", "longitude", "country_code", "city", "asn"},

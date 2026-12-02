@@ -169,7 +169,7 @@ def render_results(result, format, reporter):
             "CIDR output describes returned observations only; ranges may overlap. Use JSON/CSV for provenance and license notices."
         )
         for attribution in sorted({r["attribution"] + " (" + r["license"] + ")" for r in rows}):
-            reporter.message(attribution)
+            reporter.console.print(attribution, markup=False)
     else:
         table = Table(title="IPGlobe — reported locations")
         for heading in ("Range", "Distance km", "City", "Country", "ASN", "Source"):
@@ -186,7 +186,7 @@ def render_results(result, format, reporter):
         Console().print(table)
         reporter.message(result["meaning"])
         for attribution in sorted({r["attribution"] + " (" + r["license"] + ")" for r in rows}):
-            reporter.message(attribution)
+            reporter.console.print(attribution, markup=False)
     reporter.message(
         f"Returned {len(rows):,} of {result['total_observations']:,} observations"
         + (" (limited; increase --limit)." if result["truncated"] else ".")

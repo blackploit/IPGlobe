@@ -1,6 +1,7 @@
 """Bounded, resumable HTTPS downloads with durable receipts."""
 
 import hashlib
+import http.client
 import json
 import os
 import time
@@ -179,7 +180,7 @@ class Downloader:
                     )
                     or 2**attempt
                 )
-            except OSError as exc:
+            except (OSError, http.client.HTTPException) as exc:
                 if attempt == 2:
                     raise IPGlobeError(f"Download failed: {artifact.name}: {exc}") from exc
                 self.reporter.message(f"Retrying {artifact.name}: {exc}")

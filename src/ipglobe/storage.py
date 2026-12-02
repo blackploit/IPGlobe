@@ -1,9 +1,11 @@
 """Per-source SQLite snapshots with spatial indexing of distinct locations."""
 
+import csv
 import math
 import shutil
 import sqlite3
 import unicodedata
+import zipfile
 
 from .importers import pack_ip, records, text_stream
 from .models import IPGlobeError
@@ -67,7 +69,7 @@ def build_database(path, source, downloads, reporter):
             raise IPGlobeError("SQLite snapshot failed its integrity check.")
         reporter.finish(task)
         return stats
-    except (ValueError, KeyError, OSError, sqlite3.Error) as exc:
+    except (ValueError, KeyError, OSError, EOFError, csv.Error, zipfile.BadZipFile, sqlite3.Error) as exc:
         raise IPGlobeError(f"Cannot import {source.id}: {exc}") from exc
     finally:
         connection.close()
