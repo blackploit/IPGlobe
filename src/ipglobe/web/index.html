@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b121b">
+  <title>IPGlobe · Explore network geography</title>
+  <link rel="icon" href="/assets/globe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="IPGlobe home"><img src="/assets/globe.svg" alt="" width="34" height="34"><span>IP<span class="brand-light">Globe</span><small>NETWORK GEOGRAPHY</small></span></a>
+    <form id="search-form" class="search-form" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="location-search" aria-label="Search location" role="combobox" aria-autocomplete="list" aria-controls="place-suggestions" aria-expanded="false" autocomplete="off" placeholder="Search a city or coordinates" value="Santiago, Chile">
+      <button type="submit" class="search-submit">Search</button>
+      <ul id="place-suggestions" class="suggestions" role="listbox" aria-label="Matching places" hidden></ul>
+    </form>
+    <div class="header-actions"><span id="data-status" class="data-status">Connecting to local data</span><button id="licenses-button" class="text-button">Data &amp; licenses</button><button id="filters-toggle" class="text-button mobile-only" aria-expanded="false" aria-controls="filters">Filters</button></div>
+  </header>
+
+  <div class="workspace">
+    <button id="filter-backdrop" class="filter-backdrop" aria-label="Close filters" hidden></button>
+    <aside id="filters" class="filters" aria-label="Search controls">
+      <div class="panel-heading"><div><span class="eyebrow">EXPLORE AN AREA</span><h1>Find nearby networks</h1></div><button id="filters-close" class="icon-button mobile-only" aria-label="Close filters">×</button></div>
+      <div class="location-card"><span class="location-symbol" aria-hidden="true">◎</span><div><strong id="selected-place">Santiago, Chile</strong><span id="coordinates">33.4489° S, 70.6693° W</span></div></div>
+      <p class="muted map-tip">Search a place, click the map, or drag the center pin.</p>
+
+      <section class="control-section">
+        <div class="section-label"><label for="radius-input">Search radius</label><div class="radius-number"><input id="radius-input" aria-label="Search radius in kilometers" type="number" min="0.1" max="2000" step="0.1" value="25"><span>km</span></div></div>
+        <input id="radius-slider" class="radius-slider" aria-label="Search radius" type="range" min="0" max="100" step="0.1">
+        <div class="range-endpoints"><span>100 m</span><span>2,000 km</span></div>
+      </section>
+
+      <section class="control-section"><span class="section-label">Address family</span><div class="segments" role="radiogroup" aria-label="IP address family"><label><input type="radio" name="family" value="both" checked><span>All IPs</span></label><label><input type="radio" name="family" value="ipv4"><span>IPv4</span></label><label><input type="radio" name="family" value="ipv6"><span>IPv6</span></label></div></section>
+
+      <section class="control-section"><div class="section-label"><span>Geographic sources</span><button id="reset-filters" class="inline-button">Reset filters</button></div><div id="source-options" class="source-options"><p class="muted">Loading sources…</p></div><p class="muted source-footnote">Each provider's observations stay separate.</p></section>
+
+      <section class="control-section"><label class="section-label" for="asn-input">Autonomous system</label><div class="asn-field"><span>ASN</span><input id="asn-input" aria-label="Filter by ASN" inputmode="numeric" placeholder="Any · e.g. 13335" autocomplete="off"><button id="clear-asn" aria-label="Clear ASN filter" hidden>×</button></div><p id="asn-note" class="muted">Uses the geographic provider's native ASN field. DB-IP City and ipapi.is do not include it.</p></section>
+
+      <div class="sidebar-bottom"><div class="accuracy-note"><span aria-hidden="true">ⓘ</span><p>Estimated locations.<br><span>Points represent provider estimates, not verified devices or street addresses.</span></p></div><button id="copy-command" class="secondary-button" disabled>Copy CLI command</button><span id="copy-feedback" class="copy-feedback" role="status"></span></div>
+    </aside>
+
+    <main class="main-content">
+      <section class="map-stage" aria-label="Interactive network map">
+        <div id="map" aria-label="Network geography map"></div>
+        <div class="map-topline"><div id="query-state" class="query-state" role="status" aria-live="polite"><span class="spinner"></span>Preparing your map</div><div class="map-actions"><button id="basemap-toggle" class="map-button" title="Switch between street detail and the bundled offline basemap">Street basemap</button><button id="fit-search" class="map-button" aria-label="Fit map to search area" title="Fit search area">⌖</button></div></div>
+        <div id="map-notice" class="map-notice" role="status" hidden></div>
+        <div class="map-summary"><div><strong id="observation-count">—</strong><span>range observations</span></div><div><strong id="location-count">—</strong><span>source locations</span></div><p id="summary-caption">Within the selected radius</p></div>
+        <div class="map-help">Scroll to zoom · Click a cluster to explore</div>
+      </section>
+
+      <section class="results-panel" aria-label="Matching IP ranges">
+        <div class="results-heading"><button id="results-toggle" class="results-title" aria-expanded="true" aria-controls="results-body">Matching ranges <span id="result-count">0</span><span class="disclosure" aria-hidden="true">⌄</span></button><div class="results-actions"><span id="results-caption">Waiting for a search</span><button id="export-json" class="text-button" disabled>Export JSON</button></div></div>
+        <div id="results-body" class="results-body"><div id="empty-state" class="empty-state">Choose an area to explore its network ranges.</div><table id="ranges-table" hidden><thead><tr><th>IP range</th><th>Source</th><th>City</th><th>Distance</th><th>Native ASN</th></tr></thead><tbody id="range-rows"></tbody></table></div>
+        <footer class="results-footer"><span>Overlapping observations are counted separately.</span><span id="version-label">IPGlobe</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="licenses-dialog"><div class="dialog-heading"><div><span class="eyebrow">PROVENANCE MATTERS</span><h2>Data sources &amp; licenses</h2></div><button id="licenses-close" class="icon-button" aria-label="Close data sources">×</button></div><p>IPGlobe queries your installed snapshots. Agreement between sources is not a confidence score; providers can share upstream data.</p><div id="license-sources"></div><div class="basemap-credits">Detailed cartography: <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. Offline geography: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>, public domain. Renderer: MapLibre GL JS, BSD-3-Clause. Bundled Noto Sans glyphs: OFL-1.1.</div></dialog>
+</body>
+</html>

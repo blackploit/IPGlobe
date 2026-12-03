@@ -17,7 +17,7 @@ from . import __version__
 from .manager import Manager, default_data_dir
 from .models import IPGlobeError
 from .progress import Reporter
-from .query import enrich, resolve_place, search
+from .service import SearchService
 
 
 def radius_km(value):
@@ -64,6 +64,13 @@ def parser():
     )
     near.add_argument("--limit", type=int, default=100, help="Maximum observations returned (1..100000).")
     near.add_argument("--format", choices=("table", "json", "csv", "cidr", "geojson"), default="table")
+    map_command = commands.add_parser(
+        "map", help="Open the interactive local map using the same query engine."
+    )
+    map_command.add_argument("--port", type=int, default=8765, help="Local server port (default: 8765).")
+    map_command.add_argument(
+        "--no-browser", action="store_true", help="Print the URL without opening a browser."
+    )
     sources = commands.add_parser(
         "sources", help="Inspect and manage data sources without implicit downloads."
     )
@@ -220,6 +227,13 @@ def run(args, reporter):
         )
         render_sources(manager.status(), "table")
         return 0
+    if args.command == "map":
+        if not 1 <= args.port <= 65535:
+            raise IPGlobeError("Port must be between 1 and 65535.")
+        manager.ensure(args.offline)
+        from .server import serve
+
+        return serve(manager, args.port, args.no_browser, args.offline)
     coordinates = args.lat is not None or args.lon is not None
     if coordinates:
         if args.lat is None or args.lon is None or args.place or args.place_id:
@@ -244,44 +258,16 @@ def run(args, reporter):
             if not manager.enabled(manager.source(sid)):
                 raise IPGlobeError(f"Source {sid} is disabled or requires credentials.")
     manager.ensure(args.offline)
+    service = SearchService(manager)
     place = None
     if coordinates:
         latitude, longitude = args.lat, args.lon
     else:
-        gazetteers = manager.snapshots(kind=("places",))
-        if not gazetteers:
-            raise IPGlobeError(
-                "GeoNames is not installed. Run 'ipglobe sources update --source geonames' or use coordinates."
-            )
-        place = resolve_place(gazetteers[0][1], args.place or "", args.country, args.place_id)
+        place = service.resolve_place(args.place or "", args.country, args.place_id)
         latitude, longitude = place["latitude"], place["longitude"]
-    snapshots = manager.snapshots(kind=("geographic",), selected=args.source)
-    if not snapshots:
-        raise IPGlobeError(
-            "No geographic data is ready. Run 'ipglobe sources update' and inspect 'ipglobe sources status'."
-        )
-    if args.source and set(args.source) - {s.id for s, _, _ in snapshots}:
-        raise IPGlobeError("A requested geographic source is unavailable; inspect 'ipglobe sources status'.")
-    result = search(snapshots, latitude, longitude, args.radius, args.family, args.limit, args.asn)
-    enrich(result, manager.snapshots(kind=("network", "country")))
-    result["place"] = place
-    result["sources"] = [
-        {
-            "id": s.id,
-            "version": state["version"],
-            "snapshot": state["fingerprint"],
-            "checked_at": state["checked_at"],
-            "license": s.license,
-            "attribution": s.attribution,
-            "upstream": s.upstream,
-        }
-        for s, _, state in snapshots
-    ]
-    result["unavailable_sources"] = [
-        {"id": row["id"], "reason": row["last_error"] or row["status"]}
-        for row in manager.status()
-        if row["enabled"] and (row["status"] != "ready" or row["last_error"])
-    ]
+    result = service.near(
+        latitude, longitude, args.radius, args.family, args.limit, args.asn, args.source, place
+    )
     render_results(result, args.format, reporter)
     return 0
 

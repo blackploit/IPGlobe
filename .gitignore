@@ -53,6 +53,9 @@ docs/_build/
 # PyBuilder
 target/
 # IPGlobe local environments, packages, datasets and test artifacts
+node_modules/
+output/playwright/
+.playwright-cli/
 .venv/
 *.egg-info/
 __pycache__/

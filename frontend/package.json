@@ -1,0 +1,12 @@
+{
+  "name": "ipglobe-web-assets",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Pinned browser assets for the bundled IPGlobe map; no Node runtime is required by users.",
+  "scripts": {
+    "vendor": "python3 ../scripts/vendor_web_assets.py"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.20.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "maplibre-gl",
+  "version": "6.20.0",
+  "homepage": "https://maplibre.org/",
+  "license": "BSD-3-Clause",
+  "sha256": {
+    "maplibre-gl.mjs": "3e7652abcc851c11130c2cf8420466a6406fa21005b7dead60c3cbd822daf5f9",
+    "maplibre-gl-worker.mjs": "03106a5a6e0cff7d459d36f6ca0c3fdea15cfcacec85b5ad19370a49512de598",
+    "maplibre-gl-shared.mjs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "maplibre-gl.css": "a90798a1953017790e590f7e1bd35ff103a8a4263972cb47290b78adf86f8c20",
+    "MAPLIBRE-LICENSE.txt": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2"
+  }
+}

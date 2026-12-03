@@ -35,7 +35,7 @@ def bounding_boxes(latitude, longitude, radius):
     return [(low_lon, high_lon, low_lat, high_lat)]
 
 
-def resolve_place(path, query, country=None, place_id=None):
+def place_candidates(path, query, country=None, place_id=None, prefix=False):
     with closing(readonly(path)) as connection:
         connection.create_function("normalize", 1, normalize, deterministic=True)
         if place_id:
@@ -63,18 +63,34 @@ def resolve_place(path, query, country=None, place_id=None):
             canonical = [row for row in rows if normalize(row["name"]) == normalize(query)]
             if canonical:
                 rows = canonical
-        if not rows:
-            raise IPGlobeError(f"Place not found: {query}. Use coordinates or a GeoNames place ID.")
-        if len(rows) > 1:
-            choices = "; ".join(
-                f"{r['name']}, {r['country']} (ID {r['id']}, {r['latitude']}, {r['longitude']})"
-                for r in rows[:10]
-            )
-            raise IPGlobeError(f"Ambiguous place. Add a country or use --place-id: {choices}")
-        return dict(rows[0])
+            if not rows and prefix and len(normalize(query)) >= 2:
+                normalized = normalize(query)
+                sql = "SELECT DISTINCT p.* FROM place_names n JOIN places p ON p.id=n.place_id WHERE n.name>=? AND n.name<?"
+                params = [normalized, normalized + "\U0010ffff"]
+                if country:
+                    sql += " AND p.country=?"
+                    params.append(row["code"])
+                sql += " ORDER BY p.population DESC, p.id LIMIT 10"
+                rows = connection.execute(sql, params).fetchall()
+        return [dict(row) for row in rows]
 
 
-def search(snapshots, latitude, longitude, radius, family="both", limit=100, asn=None):
+def resolve_place(path, query, country=None, place_id=None):
+    rows = place_candidates(path, query, country, place_id)
+    if not rows:
+        raise IPGlobeError(f"Place not found: {query}. Use coordinates or a GeoNames place ID.")
+    if len(rows) > 1:
+        choices = "; ".join(
+            f"{r['name']}, {r['country']} (ID {r['id']}, {r['latitude']}, {r['longitude']})"
+            for r in rows[:10]
+        )
+        raise IPGlobeError(f"Ambiguous place. Add a country or use --place-id: {choices}")
+    return rows[0]
+
+
+def search(
+    snapshots, latitude, longitude, radius, family="both", limit=100, asn=None, location_collector=None
+):
     if not all(math.isfinite(n) for n in (latitude, longitude, radius)):
         raise IPGlobeError("Coordinates and radius must be finite numbers.")
     if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
@@ -110,9 +126,12 @@ def search(snapshots, latitude, longitude, radius, family="both", limit=100, asn
                 if asn is not None:
                     condition += " AND asn=?"
                     params.append(asn)
-                total += connection.execute(
+                observations = connection.execute(
                     f"SELECT count(*) FROM ranges WHERE {condition}", params
                 ).fetchone()[0]
+                total += observations
+                if location_collector is not None and observations:
+                    location_collector.add(source.id, loc, distance, observations)
                 if taken >= limit:
                     continue
                 for row in connection.execute(
