@@ -48,7 +48,7 @@ def main():
                 bounds=(-70.7, -33.5, -70.65, -33.4),
             )
             elapsed = time.perf_counter() - started
-            validator.validate(result)
+            validator.validate(json.loads(json.dumps(result)))
             results.append(result)
             measurements.append(
                 {"case": name, "seconds": round(elapsed, 4), "memory_bytes": memory(), "cache": cache_info()}
@@ -59,7 +59,7 @@ def main():
         assert info["hits"] == 2 and info["misses"] == 1
         assert info["bytes"] <= info["max_bytes"] == 64 * 1024 * 1024
         unfiltered = service.near(-33.4489, -70.6693, 25, limit=5)
-        validator.validate(unfiltered)
+        validator.validate(json.loads(json.dumps(unfiltered)))
         assert unfiltered["asn_filter"] is None
         print(
             json.dumps(
