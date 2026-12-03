@@ -28,7 +28,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8766")
     args = parser.parse_args()
     first = fetch(args.url, {"lat": -33.4489, "lon": -70.6693, "source": "ipgeo-community", "limit": 5})
-    native_asn = next(r["asn"] for r in first["results"] if r["asn"])
+    asn = 13335
     cases = [
         ("Santiago / all sources", {"lat": -33.4489, "lon": -70.6693, "radius_km": 25}),
         ("Santiago / IPv6", {"lat": -33.4489, "lon": -70.6693, "radius_km": 25, "family": "ipv6"}),
@@ -37,13 +37,12 @@ def main():
             {"lat": 51.5074, "lon": -0.1278, "radius_km": 25, "family": "ipv4", "source": ["dbip-city"]},
         ),
         (
-            "Santiago / native ASN",
+            "Santiago / intersected ASN",
             {
                 "lat": -33.4489,
                 "lon": -70.6693,
                 "radius_km": 25,
-                "source": ["ipgeo-community"],
-                "asn": native_asn,
+                "asn": asn,
             },
         ),
         ("London / larger radius", {"lat": 51.5074, "lon": -0.1278, "radius_km": 100}),
@@ -107,7 +106,7 @@ def main():
             {
                 "checked_at": datetime.now(timezone.utc).isoformat(),
                 "cases": checks,
-                "native_asn_tested": native_asn,
+                "asn_tested": asn,
                 "sources": first["sources"],
                 "scope": "Real snapshot API/CLI equivalence and map aggregation, not physical geolocation accuracy.",
             },

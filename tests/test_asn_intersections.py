@@ -20,6 +20,30 @@ def ranges(result):
     return [(row["start_ip"], row["end_ip"]) for row in result["results"]]
 
 
+def test_invalid_asn_dataset_is_rejected_before_first_download(tmp_path, capsys):
+    directory = tmp_path / "not-created"
+    assert (
+        main(
+            [
+                "--data-dir",
+                str(directory),
+                "near",
+                "--lat",
+                "0",
+                "--lon",
+                "0",
+                "--asn",
+                "13335",
+                "--asn-source",
+                "dbip-city",
+            ]
+        )
+        != 0
+    )
+    assert not directory.exists()
+    assert "not an enabled ASN dataset" in capsys.readouterr().err
+
+
 def test_geographic_source_without_native_asn_is_clipped_and_gaps_stay_out(installed):
     manager, add = installed
     add(

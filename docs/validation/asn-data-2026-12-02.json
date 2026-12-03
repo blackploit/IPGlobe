@@ -1,0 +1,415 @@
+{
+  "checked_at": "2026-12-03T01:08:25.515780+00:00",
+  "data_directory": "/home/r00t/.local/share/ipglobe",
+  "scope": "Exact interval/query/provenance behavior, not physical geolocation accuracy or ASN consensus.",
+  "reference": "Full city-location scan, prefix-maximum overlap lookup, explicit boundary partitions; no production interval or spatial query helper.",
+  "cases": [
+    {
+      "engine_version": "0.3.0",
+      "case": "Santiago / dbip-city / any ASN dataset",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 217,
+      "original_geographic_observations": 35,
+      "sample_size": 5,
+      "api_seconds": 1.4516,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "Santiago / ipapi / any ASN dataset",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 0,
+      "original_geographic_observations": 0,
+      "sample_size": 0,
+      "api_seconds": 0.2577,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "Santiago / ipgeo-community / any ASN dataset",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 217,
+      "original_geographic_observations": 60,
+      "sample_size": 5,
+      "api_seconds": 0.3495,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / dbip-city / any ASN dataset",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 799,
+      "original_geographic_observations": 427,
+      "sample_size": 5,
+      "api_seconds": 2.6197,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / ipapi / any ASN dataset",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 5447,
+      "original_geographic_observations": 33,
+      "sample_size": 5,
+      "api_seconds": 1.2692,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / ipgeo-community / any ASN dataset",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 1170,
+      "original_geographic_observations": 899,
+      "sample_size": 5,
+      "api_seconds": 4.2221,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / selected dbip-asn",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn"
+        ]
+      },
+      "segments": 725,
+      "original_geographic_observations": 710,
+      "sample_size": 5,
+      "api_seconds": 5.232,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / selected iptoasn",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "iptoasn"
+        ]
+      },
+      "segments": 861,
+      "original_geographic_observations": 845,
+      "sample_size": 5,
+      "api_seconds": 5.7914,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / selected iplocate-asn",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "iplocate-asn"
+        ]
+      },
+      "segments": 1057,
+      "original_geographic_observations": 839,
+      "sample_size": 5,
+      "api_seconds": 6.4838,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / selected ipscope",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "asn_sources": [
+          "ipscope"
+        ]
+      },
+      "segments": 7235,
+      "original_geographic_observations": 1343,
+      "sample_size": 5,
+      "api_seconds": 8.0692,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / dbip-city / IPv6",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 342,
+      "original_geographic_observations": 161,
+      "sample_size": 5,
+      "api_seconds": 2.4233,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / ipapi / IPv6",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 5402,
+      "original_geographic_observations": 2,
+      "sample_size": 5,
+      "api_seconds": 0.833,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "London / ipgeo-community / IPv6",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": 13335,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 589,
+      "original_geographic_observations": 516,
+      "sample_size": 5,
+      "api_seconds": 3.0606,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "Santiago / ipapi / AS7418",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 7418,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 195,
+      "original_geographic_observations": 90,
+      "sample_size": 5,
+      "api_seconds": 0.4189,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    },
+    {
+      "engine_version": "0.3.0",
+      "case": "Santiago / absent ASN",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 4294967295,
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "segments": 0,
+      "original_geographic_observations": 0,
+      "sample_size": 0,
+      "api_seconds": 0.3062,
+      "matches_independent_boundary_reference": true,
+      "sample_provenance_matches_snapshots": true,
+      "matches_cli": true,
+      "complete_map_weights_preserved": true
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "dbip-city",
+      "version": "2026-12",
+      "fingerprint": "271795f59303253265fd2e9bf813294768ad78e3bfcbf49bab1ad12b3c2cd867",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "dbip-asn",
+      "version": "2026-12",
+      "fingerprint": "79e318f698c742faf03145a7c0db944cd02a19de17f01ac7e64713d540432a5e",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "ipapi",
+      "version": "rolling",
+      "fingerprint": "09514fdeff350fca7044f1f80b81f05172e7ff1ea57b5c8ddc76b28bbf4a3b4c",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "ipgeo-community",
+      "version": "community-2026-11-30",
+      "fingerprint": "00a5022d778742eb6625e2ce593e3212f4a23b3740f25cf42507aa483790cb6e",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "iptoasn",
+      "version": "rolling",
+      "fingerprint": "b52b0aa32aeb066a74184cb61d4cc9b1344bcdb4e9b57b54a1acdb8368a688d2",
+      "license": "PDDL-1.0"
+    },
+    {
+      "id": "iplocate-asn",
+      "version": "sha256:74ab28d54167b18b",
+      "fingerprint": "59e2e254920e3cfd1b872d4ca9b7703a6616f65853eb405b7ad6eaadce7652c4",
+      "license": "CC-BY-SA-4.0"
+    },
+    {
+      "id": "ipscope",
+      "version": "2026-12-02",
+      "fingerprint": "887d40cb009cbec8fb652360f0e1b06628c65c8997578414e9d0fe39c1da4f0e",
+      "license": "CC-BY-4.0"
+    }
+  ]
+}

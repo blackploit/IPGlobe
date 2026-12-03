@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-03T01:04:29.762Z",
+  "checks": {
+    "initialCompleteMap": true,
+    "clusterExpansion": true,
+    "adjustableRadius": true,
+    "ipv6Filter": true,
+    "sourceFilter": true,
+    "intersectedAsnFilter": true,
+    "ipv4Filter": true,
+    "emptySourceSelection": true,
+    "autocompleteSuggestions": true,
+    "localPlaceSearch": true,
+    "invalidInputClearsStaleData": true,
+    "coordinateSearch": true,
+    "draggableCenter": true,
+    "mapClickChangesCenter": true,
+    "jsonExport": true,
+    "cliCommandCopy": true,
+    "licenseDialog": true,
+    "mobileControls": true,
+    "noBrowserExceptions": true
+  },
+  "initialObservations": 54689,
+  "initialLocations": 1584,
+  "nativeAsn": 16509,
+  "ipv6Observations": 5442
+}

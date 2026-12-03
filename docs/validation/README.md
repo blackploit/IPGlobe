@@ -1,6 +1,7 @@
 # IPGlobe 0.1.0 qualification
 
-The newer interactive-map qualification is documented in [IPGlobe 0.2.0 map qualification](map-2026-12-02.md). The receipts below retain the original CLI milestone.
+The latest qualification is [IPGlobe 0.3.0 exact ASN range filtering](asn-2026-12-02.md).
+The earlier interactive-map milestone is documented in [IPGlobe 0.2.0 map qualification](map-2026-12-02.md). The receipts below retain the original CLI milestone.
 
 Checked on December 2, 2026, on Linux with Python 3.12.3.
 

@@ -31,6 +31,7 @@ async (page) => {
     }, expected);
   }
   await page.goto(base);
+  await page.reload();
   await page.setViewportSize({width: 1440, height: 960});
   const initial = await settled();
   assert(initial.total > 0 && initial.total === initial.weights, 'Initial complete weighted map failed');
@@ -69,8 +70,8 @@ async (page) => {
   checks.sourceFilter = true;
   await page.getByRole('textbox',{name:'Filter by ASN'}).fill(String(native.nativeAsn));
   const asn = await settled({asn:native.nativeAsn});
-  assert(asn.total > 0 && asn.asns.every(n=>n===native.nativeAsn), 'Native ASN filter failed');
-  checks.nativeAsnFilter = true;
+  assert(asn.total > 0 && asn.asns.every(n=>n===native.nativeAsn), 'Intersected ASN filter failed');
+  checks.intersectedAsnFilter = true;
   await page.getByRole('radio',{name:'IPv4',exact:true}).check();
   const ipv4 = await settled({family:'ipv4'});
   assert(ipv4.families.every(f=>f===4), 'IPv4 filter failed');

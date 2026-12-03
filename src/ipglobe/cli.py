@@ -276,6 +276,10 @@ def run(args, reporter):
         raise IPGlobeError("ASN must be between 1 and 4294967295.")
     if args.asn_source and args.asn is None:
         raise IPGlobeError("--asn-source requires --asn.")
+    for sid in args.asn_source or []:
+        source = manager.source(sid)
+        if source.kind != "network" or not manager.enabled(source):
+            raise IPGlobeError(f"{sid} is not an enabled ASN dataset.")
     if args.source:
         for sid in args.source:
             if manager.source(sid).kind != "geographic":

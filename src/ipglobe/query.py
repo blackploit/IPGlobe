@@ -261,7 +261,7 @@ def enrich(result, snapshots):
                             "version": state["version"],
                             "snapshot": state["fingerprint"],
                             "lookup_ip": address,
-                            "scope": "First address of the geographic interval only",
+                            "scope": "First address of the returned interval only",
                             "license": source.license,
                             "attribution": source.attribution,
                             "asn": row["asn"],
