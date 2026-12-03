@@ -1,0 +1,45 @@
+{
+  "checked_at": "2026-12-03T03:09:00.776381+00:00",
+  "ipglobe_version": "1.0.0",
+  "checks": [
+    {
+      "path": "/api/status",
+      "valid_schema_v1": true
+    },
+    {
+      "path": "/api/places?q=Santiago",
+      "valid_schema_v1": true
+    },
+    {
+      "path": "/api/search?lat=-33.4489&lon=-70.6693&limit=5",
+      "valid_schema_v1": true
+    },
+    {
+      "path": "/api/search?lat=51.5074&lon=-0.1278&asn=13335&family=ipv6&limit=5",
+      "valid_schema_v1": true
+    },
+    {
+      "path": "/api/search?lat=-33.4489&lon=-70.6693&asn=13335&west=-70.7&south=-33.5&east=-70.65&north=-33.4&limit=5",
+      "valid_schema_v1": true
+    },
+    {
+      "path": "/api/search?lat=0&lon=179.9&radius_km=250&limit=5",
+      "valid_schema_v1": true
+    },
+    {
+      "cli_export": "json",
+      "valid_schema_v1": true
+    },
+    {
+      "cli_export": "geojson",
+      "valid_schema_v1": true
+    },
+    {
+      "cli_export": "sources status JSON array",
+      "valid_schema_v1": true
+    }
+  ],
+  "all_default_sources_ready": true,
+  "tested_runtime_tree": "cc1706c1a22b8929962cb8bc550897522b2f9265",
+  "installed_wheel_commit": "e879f315788533ac998252a59876a07616748187"
+}

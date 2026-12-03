@@ -1,0 +1,306 @@
+{
+  "checked_at": "2026-12-03T03:02:51.008167+00:00",
+  "network_access": false,
+  "all_default_sources_ready": true,
+  "sources": [
+    {
+      "id": "dbip-city",
+      "version": "2026-12",
+      "fingerprint": "271795f59303253265fd2e9bf813294768ad78e3bfcbf49bab1ad12b3c2cd867",
+      "stats": {
+        "coarse_locations": 87,
+        "invalid_coordinates": 0,
+        "locations": 565425,
+        "records": 7524275,
+        "without_coordinates": 0
+      },
+      "license": "CC-BY-4.0",
+      "artifacts": [
+        {
+          "name": "dbip-city.csv.gz",
+          "bytes": 84542583,
+          "sha256": "2abbd3e236894e0ac2e4c618da9a9eb107409a9a672dc6cdb23537bb08882584"
+        }
+      ]
+    },
+    {
+      "id": "dbip-asn",
+      "version": "2026-12",
+      "fingerprint": "79e318f698c742faf03145a7c0db944cd02a19de17f01ac7e64713d540432a5e",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 489858,
+        "without_coordinates": 489858
+      },
+      "license": "CC-BY-4.0",
+      "artifacts": [
+        {
+          "name": "dbip-asn.csv.gz",
+          "bytes": 7207610,
+          "sha256": "a376057e9bccfdce28dc9e64e9912a5a12d0bc56ef1989eddcbcb9056b940be1"
+        }
+      ]
+    },
+    {
+      "id": "ipapi",
+      "version": "rolling",
+      "fingerprint": "09514fdeff350fca7044f1f80b81f05172e7ff1ea57b5c8ddc76b28bbf4a3b4c",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 200752,
+        "records": 6225115,
+        "without_coordinates": 0
+      },
+      "license": "CC-BY-SA-4.0",
+      "artifacts": [
+        {
+          "name": "ipapi-IPv4.csv.zip",
+          "bytes": 66550081,
+          "sha256": "6f97fa113ec6a57c95ed6ebb4de2a678bc0fa8f7a82939ad032bccb3db377238"
+        },
+        {
+          "name": "ipapi-IPv6.csv.zip",
+          "bytes": 11707152,
+          "sha256": "e67e48012469f55374aa20fc25668b98af93480f24e7a79d2e2c0f948b28668f"
+        }
+      ]
+    },
+    {
+      "id": "ipgeo-community",
+      "version": "community-2026-11-30",
+      "fingerprint": "00a5022d778742eb6625e2ce593e3212f4a23b3740f25cf42507aa483790cb6e",
+      "stats": {
+        "coarse_locations": 102,
+        "invalid_coordinates": 0,
+        "locations": 598846,
+        "records": 16553595,
+        "without_coordinates": 1901252
+      },
+      "license": "CC-BY-SA-4.0",
+      "artifacts": [
+        {
+          "name": "ipgeo-community.csv.gz",
+          "bytes": 129815854,
+          "sha256": "79b08e78155a8d27815ea76d0644ff3064f3c094437afcc9357e3b60950a4344"
+        }
+      ]
+    },
+    {
+      "id": "iptoasn",
+      "version": "rolling",
+      "fingerprint": "b52b0aa32aeb066a74184cb61d4cc9b1344bcdb4e9b57b54a1acdb8368a688d2",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 719149,
+        "without_coordinates": 719149
+      },
+      "license": "PDDL-1.0",
+      "artifacts": [
+        {
+          "name": "ip2asn-combined.tsv.gz",
+          "bytes": 10955454,
+          "sha256": "1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e"
+        }
+      ]
+    },
+    {
+      "id": "iplocate-country",
+      "version": "sha256:e3f3cfcddef3c01f",
+      "fingerprint": "d40f4f60219c312f804daca06aa82835265278bee4693834364f3394931c879b",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 2153638,
+        "without_coordinates": 2153638
+      },
+      "license": "CC-BY-SA-4.0",
+      "artifacts": [
+        {
+          "name": "iplocate-country.csv.zip",
+          "bytes": 8843153,
+          "sha256": "e3f3cfcddef3c01fa22721ad48c56947db914f07d67d1ead945dda10fb771332"
+        }
+      ]
+    },
+    {
+      "id": "iplocate-asn",
+      "version": "sha256:74ab28d54167b18b",
+      "fingerprint": "59e2e254920e3cfd1b872d4ca9b7703a6616f65853eb405b7ad6eaadce7652c4",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 1341479,
+        "without_coordinates": 1341479
+      },
+      "license": "CC-BY-SA-4.0",
+      "artifacts": [
+        {
+          "name": "iplocate-asn.csv.zip",
+          "bytes": 12895290,
+          "sha256": "74ab28d54167b18b25e83a69f70614a9293d17e6e17eeb6b00bd3f0e13f845f3"
+        }
+      ]
+    },
+    {
+      "id": "ipscope",
+      "version": "2026-12-02",
+      "fingerprint": "887d40cb009cbec8fb652360f0e1b06628c65c8997578414e9d0fe39c1da4f0e",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 3178499,
+        "without_coordinates": 3178499
+      },
+      "license": "CC-BY-4.0",
+      "artifacts": [
+        {
+          "name": "ipscope-lite.csv.gz",
+          "bytes": 40487300,
+          "sha256": "ea6d09750e04428ed77076a25e93104cfa2c0c488ce5c2a9c0f16c9d7e05b026"
+        }
+      ]
+    },
+    {
+      "id": "geonames",
+      "version": "rolling",
+      "fingerprint": "71202d0a720c26b8e471906a094a2c427bff3e480961fdbb482e452a4c36c817",
+      "stats": {
+        "locations": 237587,
+        "records": 237587
+      },
+      "license": "CC-BY-4.0",
+      "artifacts": [
+        {
+          "name": "cities500.zip",
+          "bytes": 13945839,
+          "sha256": "211facb678d76deb41ee2703c314ef6060e6b9deb786b058ee7727009d1a102f"
+        },
+        {
+          "name": "countryInfo.txt",
+          "bytes": 32112,
+          "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+        }
+      ]
+    },
+    {
+      "id": "ipinfo",
+      "version": "2.0.0-2026-12-02",
+      "fingerprint": "8fd2400c96d63d8e4f418048d65ad006b9887814337eaa5cdb18de23fb4b3fef",
+      "stats": {
+        "coarse_locations": 0,
+        "invalid_coordinates": 0,
+        "locations": 0,
+        "records": 3515308,
+        "without_coordinates": 3515308
+      },
+      "license": "CC-BY-SA-4.0",
+      "artifacts": [
+        {
+          "name": "ipinfo-lite.csv.gz",
+          "bytes": 22635708,
+          "sha256": "5ccf15983b52bc52229bb093c66b57525487ea5c6a0044d5013590d108c7d2a4"
+        }
+      ]
+    }
+  ],
+  "spatial_audits": [
+    {
+      "source": "dbip-city",
+      "case": "Santiago",
+      "matched_observations": 11411,
+      "indexed_query_seconds": 0.0178,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "dbip-city",
+      "case": "London",
+      "matched_observations": 264800,
+      "indexed_query_seconds": 0.1644,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "dbip-city",
+      "case": "Antimeridian",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0006,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "dbip-city",
+      "case": "North Pole",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0008,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipapi",
+      "case": "Santiago",
+      "matched_observations": 19462,
+      "indexed_query_seconds": 0.0028,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipapi",
+      "case": "London",
+      "matched_observations": 132073,
+      "indexed_query_seconds": 0.0441,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipapi",
+      "case": "Antimeridian",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0008,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipapi",
+      "case": "North Pole",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0008,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipgeo-community",
+      "case": "Santiago",
+      "matched_observations": 23816,
+      "indexed_query_seconds": 0.0157,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipgeo-community",
+      "case": "London",
+      "matched_observations": 505315,
+      "indexed_query_seconds": 0.1804,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipgeo-community",
+      "case": "Antimeridian",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0008,
+      "matches_independent_full_location_scan": true
+    },
+    {
+      "source": "ipgeo-community",
+      "case": "North Pole",
+      "matched_observations": 0,
+      "indexed_query_seconds": 0.0005,
+      "matches_independent_full_location_scan": true
+    }
+  ],
+  "santiago_observations": 54689,
+  "santiago_ipv6_observations": 8135,
+  "network_enrichment_verified": true,
+  "offline_place_resolution_verified": true,
+  "scope": "Data import and query correctness, not independent verification of providers' physical geolocation accuracy.",
+  "tested_runtime_tree": "cc1706c1a22b8929962cb8bc550897522b2f9265"
+}

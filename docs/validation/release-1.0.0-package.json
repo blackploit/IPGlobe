@@ -1,0 +1,20 @@
+{
+  "input_commit": "e879f315788533ac998252a59876a07616748187",
+  "ipglobe_version": "1.0.0",
+  "build_tools": {
+    "build": "1.6.1",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "two_builds_identical": true,
+  "sha256sums": [
+    "e9ef9f3629e62b89db96a5f5cfcc5f6fd42d4fe59478f78d964cedbcf8521b9f  RELEASE.json",
+    "cf2ffa7630e1d2721fb7840abb5bf7aba8d8a5016abee274b6b0e04c6fe4546c  ipglobe-1.0.0-py3-none-any.whl",
+    "8af6d7eed4243301d23a275ce60636cbdf0f1f16fa75a61842da1c78e17b7fba  ipglobe-1.0.0.tar.gz",
+    "6a4b3bb172b9faacaa93c517b6943c3a8733fccaa5888beb63a7753d1ac17f76  ipglobe-contract-v1.schema.json"
+  ],
+  "isolated_wheel_smoke": "passed",
+  "source_archive_and_screenshots": "passed",
+  "bundled_and_standalone_schema_equal": true,
+  "datasets_included": false
+}

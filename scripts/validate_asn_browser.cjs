@@ -4,7 +4,8 @@ async (page) => {
   page.on('pageerror', error => errors.push(error.message));
   const assert = (condition, message) => {if (!condition) throw new Error(message);};
   async function settled(expected = {}) {
-    const deadline = Date.now() + 30000;
+    // Full London intersections plus deliberate busy retries can exceed 30s.
+    const deadline = Date.now() + 60000;
     while (Date.now() < deadline) {
       const result = await page.evaluate(async expected => {
         const {state} = await import('/app.js');

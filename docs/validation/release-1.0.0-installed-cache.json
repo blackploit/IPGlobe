@@ -1,0 +1,116 @@
+{
+  "checked_at": "2026-12-03T03:07:27.477139+00:00",
+  "ipglobe_version": "1.0.0",
+  "python": "3.12.3",
+  "network_access": false,
+  "memory_before_bytes": {
+    "VmHWM": 32473088,
+    "VmRSS": 32473088
+  },
+  "query": {
+    "latitude": -33.4489,
+    "longitude": -70.6693,
+    "radius_km": 25,
+    "family": "both",
+    "asn": 13335,
+    "bounds": {
+      "west": -70.7,
+      "south": -33.5,
+      "east": -70.65,
+      "north": -33.4
+    },
+    "asn_sources": [
+      "dbip-asn",
+      "iptoasn",
+      "iplocate-asn",
+      "ipscope",
+      "ipinfo"
+    ]
+  },
+  "matched_segments": 430,
+  "geographic_observations": 91,
+  "equal_results": true,
+  "schema_validation": true,
+  "measurements": [
+    {
+      "case": "cold",
+      "seconds": 3.0437,
+      "memory_bytes": {
+        "VmHWM": 161628160,
+        "VmRSS": 74768384
+      },
+      "cache": {
+        "entries": 1,
+        "bytes": 33463566,
+        "max_bytes": 67108864,
+        "max_entries": 4,
+        "intervals": 644392,
+        "hits": 0,
+        "misses": 1
+      }
+    },
+    {
+      "case": "warm",
+      "seconds": 0.1409,
+      "memory_bytes": {
+        "VmHWM": 161628160,
+        "VmRSS": 74776576
+      },
+      "cache": {
+        "entries": 1,
+        "bytes": 33463566,
+        "max_bytes": 67108864,
+        "max_entries": 4,
+        "intervals": 644392,
+        "hits": 1,
+        "misses": 1
+      }
+    },
+    {
+      "case": "warm-repeat",
+      "seconds": 0.1424,
+      "memory_bytes": {
+        "VmHWM": 161628160,
+        "VmRSS": 74776576
+      },
+      "cache": {
+        "entries": 1,
+        "bytes": 33463566,
+        "max_bytes": 67108864,
+        "max_entries": 4,
+        "intervals": 644392,
+        "hits": 2,
+        "misses": 1
+      }
+    }
+  ],
+  "asn_snapshots": [
+    {
+      "id": "dbip-asn",
+      "version": "2026-12",
+      "fingerprint": "79e318f698c742faf03145a7c0db944cd02a19de17f01ac7e64713d540432a5e"
+    },
+    {
+      "id": "iptoasn",
+      "version": "rolling",
+      "fingerprint": "b52b0aa32aeb066a74184cb61d4cc9b1344bcdb4e9b57b54a1acdb8368a688d2"
+    },
+    {
+      "id": "iplocate-asn",
+      "version": "sha256:74ab28d54167b18b",
+      "fingerprint": "59e2e254920e3cfd1b872d4ca9b7703a6616f65853eb405b7ad6eaadce7652c4"
+    },
+    {
+      "id": "ipscope",
+      "version": "2026-12-02",
+      "fingerprint": "887d40cb009cbec8fb652360f0e1b06628c65c8997578414e9d0fe39c1da4f0e"
+    },
+    {
+      "id": "ipinfo",
+      "version": "2.0.0-2026-12-02",
+      "fingerprint": "8fd2400c96d63d8e4f418048d65ad006b9887814337eaa5cdb18de23fb4b3fef"
+    }
+  ],
+  "scope": "Single-host cold/warm timings, not a general performance guarantee. Cache accounting is distinct from total process memory.",
+  "tested_runtime_tree": "cc1706c1a22b8929962cb8bc550897522b2f9265"
+}
