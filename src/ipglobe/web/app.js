@@ -329,6 +329,7 @@ function renderResults(result) {
   $('observation-count').textContent = number.format(result.total_observations);
   $('count-unit').textContent = result.count_unit;
   $('count-note').textContent = result.asn_filter ? `${number.format(result.total_geographic_observations)} original geographic observations · ASN agreement adds evidence, not duplicate segments.` : 'Overlapping geographic observations are counted separately.';
+  $('count-note').title = $('count-note').textContent;
   $('location-count').textContent = number.format(result.map.total_locations);
   $('summary-caption').textContent = `Visible within ${state.radius.toLocaleString('en-US', {maximumFractionDigits: 1})} km · ${state.family === 'both' ? 'IPv4 + IPv6' : state.family.toUpperCase()}`;
   $('result-count').textContent = number.format(result.total_observations);
