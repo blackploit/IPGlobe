@@ -60,7 +60,12 @@ def parser():
     near.add_argument(
         "--asn",
         type=int,
-        help="Filter the geographic provider's native ASN field; does not infer whole-range ownership from enrichment.",
+        help="Intersect geographic ranges with downloaded ASN datasets, returning only matching address segments.",
+    )
+    near.add_argument(
+        "--asn-source",
+        action="append",
+        help="ASN dataset ID; repeat to select several. Default: all ready enabled ASN datasets.",
     )
     near.add_argument("--limit", type=int, default=100, help="Maximum observations returned (1..100000).")
     near.add_argument("--format", choices=("table", "json", "csv", "cidr", "geojson"), default="table")
@@ -112,6 +117,11 @@ def render_sources(rows, format):
             print(f"{row['id']}: {row['reason'] or row['last_error']}")
 
 
+def _attributions(rows):
+    sources = [entry for row in rows for entry in [row, *row.get("asn_matches", [])]]
+    return sorted({entry["attribution"] + " (" + entry["license"] + ")" for entry in sources})
+
+
 def render_results(result, format, reporter):
     rows = result["results"]
     if format == "json":
@@ -154,6 +164,14 @@ def render_results(result, format, reporter):
             "provider_accuracy",
             "asn",
             "organization",
+            "native_asn",
+            "native_organization",
+            "asn_basis",
+            "geographic_start_ip",
+            "geographic_end_ip",
+            "geographic_observation_id",
+            "asn_matches",
+            "asn_organizations",
             "license",
             "attribution",
             "start_ip_context",
@@ -161,7 +179,12 @@ def render_results(result, format, reporter):
         writer.writerow(fields)
         for row in rows:
             writer.writerow(
-                [json.dumps(row.get(f, [])) if f == "start_ip_context" else row.get(f) for f in fields]
+                [
+                    json.dumps(row.get(f, []))
+                    if f in ("start_ip_context", "asn_matches", "asn_organizations")
+                    else row.get(f)
+                    for f in fields
+                ]
             )
     elif format == "cidr":
         emitted = set()
@@ -175,7 +198,7 @@ def render_results(result, format, reporter):
         reporter.message(
             "CIDR output describes returned observations only; ranges may overlap. Use JSON/CSV for provenance and license notices."
         )
-        for attribution in sorted({r["attribution"] + " (" + r["license"] + ")" for r in rows}):
+        for attribution in _attributions(rows):
             reporter.console.print(attribution, markup=False)
     else:
         table = Table(title="IPGlobe — reported locations")
@@ -192,10 +215,10 @@ def render_results(result, format, reporter):
             )
         Console().print(table)
         reporter.message(result["meaning"])
-        for attribution in sorted({r["attribution"] + " (" + r["license"] + ")" for r in rows}):
+        for attribution in _attributions(rows):
             reporter.console.print(attribution, markup=False)
     reporter.message(
-        f"Returned {len(rows):,} of {result['total_observations']:,} observations"
+        f"Returned {len(rows):,} of {result['total_observations']:,} {result['count_unit']}"
         + (" (limited; increase --limit)." if result["truncated"] else ".")
     )
 
@@ -251,6 +274,8 @@ def run(args, reporter):
         raise IPGlobeError("Limit must be between 1 and 100000.")
     if args.asn is not None and not 1 <= args.asn <= 2**32 - 1:
         raise IPGlobeError("ASN must be between 1 and 4294967295.")
+    if args.asn_source and args.asn is None:
+        raise IPGlobeError("--asn-source requires --asn.")
     if args.source:
         for sid in args.source:
             if manager.source(sid).kind != "geographic":
@@ -266,7 +291,15 @@ def run(args, reporter):
         place = service.resolve_place(args.place or "", args.country, args.place_id)
         latitude, longitude = place["latitude"], place["longitude"]
     result = service.near(
-        latitude, longitude, args.radius, args.family, args.limit, args.asn, args.source, place
+        latitude,
+        longitude,
+        args.radius,
+        args.family,
+        args.limit,
+        args.asn,
+        args.source,
+        place,
+        asn_sources=args.asn_source,
     )
     render_results(result, args.format, reporter)
     return 0

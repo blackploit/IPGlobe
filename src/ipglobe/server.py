@@ -63,10 +63,12 @@ def create_app(manager, offline=False):
         sources = manager.status()
         for source in sources:
             source["native_asn"] = source["id"] == "ipgeo-community"
+            source["asn_dataset"] = source["kind"] == "network"
         return {
             "version": __version__,
             "offline": offline,
             "sources": sources,
+            "asn_filter_policy": "any selected ASN dataset; exact inclusive range intersections",
             "map_radius_max_km": 2000,
             "basemap_url": None if offline else "https://tiles.openfreemap.org/styles/dark",
         }
@@ -83,6 +85,7 @@ def create_app(manager, offline=False):
         family: Literal["both", "ipv4", "ipv6"] = "both",
         source: Annotated[list[str] | None, Query(max_length=20)] = None,
         asn: Annotated[int | None, Query(ge=1, le=4294967295)] = None,
+        asn_source: Annotated[list[str] | None, Query(max_length=20)] = None,
         limit: Annotated[int, Query(ge=1, le=1000)] = 200,
     ):
         if not query_lock.acquire(blocking=False):
@@ -92,7 +95,17 @@ def create_app(manager, offline=False):
                 headers={"Retry-After": "1"},
             )
         try:
-            return service.near(lat, lon, radius_km, family, limit, asn, source, include_map=True)
+            return service.near(
+                lat,
+                lon,
+                radius_km,
+                family,
+                limit,
+                asn,
+                source,
+                include_map=True,
+                asn_sources=asn_source,
+            )
         finally:
             query_lock.release()
 

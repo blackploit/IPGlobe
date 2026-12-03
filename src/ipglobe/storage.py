@@ -63,6 +63,8 @@ def build_database(path, source, downloads, reporter):
             CREATE INDEX ranges_start ON ranges(family, start);
             CREATE INDEX place_names_name ON place_names(name);
         """)
+        if source.kind == "network":
+            connection.execute("CREATE INDEX ranges_asn ON ranges(asn,family,start)")
         connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
         connection.commit()
         if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":

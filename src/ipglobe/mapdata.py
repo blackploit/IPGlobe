@@ -11,6 +11,7 @@ class LocationCollector:
         self.cell = 0.0
         self.points = {}
         self.total_locations = 0
+        self.total_geographic_observations = 0
         self.source_counts = {}
 
     def _key(self, source, longitude, latitude, identifier=None):
@@ -37,13 +38,17 @@ class LocationCollector:
         previous["_y"] += point.get("_y", math.sin(math.radians(point["longitude"])) * weight)
         previous["longitude"] = math.degrees(math.atan2(previous["_y"], previous["_x"]))
         previous["observations"] = total
+        previous["geographic_observations"] += point["geographic_observations"]
         previous["locations"] += point["locations"]
         for field in ("city", "region", "country"):
             if previous[field] != point[field]:
                 previous[field] = "Multiple locations" if field == "city" else ""
         previous["distance_km"] = min(previous["distance_km"], point["distance_km"])
 
-    def add(self, source, location, distance, observations):
+    def add(self, source, location, distance, observations, geographic_observations=None):
+        if geographic_observations is None:
+            geographic_observations = observations
+        self.total_geographic_observations += geographic_observations
         self.total_locations += 1
         self.source_counts[source] = self.source_counts.get(source, 0) + observations
         point = {
@@ -55,6 +60,7 @@ class LocationCollector:
             "country": location["country"],
             "distance_km": round(distance, 6),
             "observations": observations,
+            "geographic_observations": geographic_observations,
             "locations": 1,
         }
         key = self._key(source, point["longitude"], point["latitude"], location["id"])
@@ -84,9 +90,10 @@ class LocationCollector:
             "type": "FeatureCollection",
             "features": features,
             "total_locations": self.total_locations,
+            "total_geographic_observations": self.total_geographic_observations,
             "display_features": len(features),
             "grid_degrees": self.cell,
             "source_counts": self.source_counts,
             "complete": True,
-            "meaning": "Weighted clusters count published range observations, not devices. Grid centers are visual aggregates when grid_degrees is nonzero.",
+            "meaning": "Weighted clusters count range observations, or matched segments when ASN filtering. Original observations are counted separately in total_geographic_observations. Counts are not devices. Grid centers are visual aggregates when grid_degrees is nonzero.",
         }

@@ -1,5 +1,6 @@
 """Shared application operations for the command line and local map API."""
 
+from .asn import select_asn
 from .mapdata import LocationCollector
 from .models import IPGlobeError
 from .query import enrich, place_candidates, resolve_place, search
@@ -36,6 +37,7 @@ class SearchService:
         sources=None,
         place=None,
         include_map=False,
+        asn_sources=None,
     ):
         if sources is not None:
             if not sources:
@@ -57,9 +59,53 @@ class SearchService:
             raise IPGlobeError(
                 "A requested geographic source is unavailable; inspect 'ipglobe sources status'."
             )
+        if asn_sources is not None and asn is None:
+            raise IPGlobeError("--asn-source requires an ASN filter.")
+        selection = None
+        if asn is not None:
+            if not 1 <= asn <= 4294967295:
+                raise IPGlobeError("ASN must be between 1 and 4294967295.")
+            if asn_sources is not None:
+                if not asn_sources:
+                    raise IPGlobeError("Select at least one ASN dataset.")
+                for sid in asn_sources:
+                    source = self.manager.source(sid)
+                    if source.kind != "network" or not self.manager.enabled(source):
+                        raise IPGlobeError(f"{sid} is not an enabled ASN dataset.")
+            network_snapshots = self.manager.snapshots(kind=("network",), selected=asn_sources)
+            if not network_snapshots:
+                raise IPGlobeError(
+                    "No ASN datasets are ready. Run 'ipglobe sources update' to enable range-based ASN filtering."
+                )
+            if asn_sources and set(asn_sources) - {source.id for source, _, _ in network_snapshots}:
+                raise IPGlobeError(
+                    "A requested ASN dataset is unavailable; inspect 'ipglobe sources status'."
+                )
+            selection = select_asn(network_snapshots, asn)
         collector = LocationCollector() if include_map else None
         result = search(
-            snapshots, latitude, longitude, radius, family, limit, asn, location_collector=collector
+            snapshots,
+            latitude,
+            longitude,
+            radius,
+            family,
+            limit,
+            asn,
+            location_collector=collector,
+            asn_selection=selection,
+        )
+        result["query"]["asn_sources"] = (
+            [source["source"] for source in selection.sources] if selection else None
+        )
+        result["asn_filter"] = (
+            {
+                "policy": "any selected ASN dataset",
+                "sources": [dict(source) for source in selection.sources],
+                "inclusive_boundaries": True,
+                "native_asn_used_for_filter": False,
+            }
+            if selection
+            else None
         )
         enrich(result, self.manager.snapshots(kind=("network", "country")))
         result["place"] = place

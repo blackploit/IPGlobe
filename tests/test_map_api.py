@@ -1,35 +1,11 @@
 import json
-import shutil
 
 import pytest
 from fastapi.testclient import TestClient
 
 from ipglobe.cli import main
-from ipglobe.manager import Manager
 from ipglobe.mapdata import LocationCollector
-from ipglobe.network import atomic_json
 from ipglobe.server import create_app
-
-
-@pytest.fixture
-def installed(tmp_path, snapshot, reporter):
-    root = tmp_path / "installed"
-
-    def add(rows, sid="dbip-city"):
-        source, path, state = snapshot(rows, sid)
-        directory = root / "sources" / sid
-        directory.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, directory / "snapshot.sqlite3")
-        state.update(database="snapshot.sqlite3", schema_version=1, checked_at="2026-12-02T00:00:00Z")
-        atomic_json(directory / "state.json", state)
-        return source
-
-    add(
-        "8.0.0.0,8.0.0.255,SA,CL,RM,Santiago,-33.4489,-70.6693\n"
-        "9.0.0.0,9.0.0.255,SA,CL,RM,Santiago,-33.4490,-70.6694\n"
-        "2001:4860::,2001:4860:ffff:ffff:ffff:ffff:ffff:ffff,SA,CL,RM,Santiago,-33.4489,-70.6693\n"
-    )
-    return Manager(root, reporter), add
 
 
 def test_map_covers_all_observations_when_table_is_limited(installed, capsys):
@@ -71,7 +47,7 @@ def test_map_covers_all_observations_when_table_is_limited(installed, capsys):
     assert cli["query"] == result["query"]
 
 
-def test_source_family_and_native_asn_filters_share_the_engine(installed):
+def test_source_family_and_asn_range_filters_share_the_engine(installed):
     manager, add = installed
     add(
         "network,country_code,city,latitude,longitude,asn\n"
@@ -81,6 +57,10 @@ def test_source_family_and_native_asn_filters_share_the_engine(installed):
         "ipgeo-community",
     )
     client = TestClient(create_app(manager))
+    add(
+        "8.0.0.0,8.0.0.255,13335,Cloudflare\n9.0.0.0,9.0.0.255,15169,Google\n2001:4860::,2001:4860:ffff:ffff:ffff:ffff:ffff:ffff,13335,Cloudflare\n",
+        "dbip-asn",
+    )
     parameters = {
         "lat": -33.4489,
         "lon": -70.6693,

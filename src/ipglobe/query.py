@@ -6,6 +6,7 @@ import math
 import socket
 from contextlib import closing
 
+from .asn import address
 from .models import IPGlobeError
 from .storage import normalize, readonly
 
@@ -88,8 +89,55 @@ def resolve_place(path, query, country=None, place_id=None):
     return rows[0]
 
 
+def _observation(source, state, row, location, distance, start=None, end=None, selection=None, evidence=()):
+    family = row["family"]
+    af = socket.AF_INET if family == 4 else socket.AF_INET6
+    original_start = socket.inet_ntop(af, row["start"])
+    original_end = socket.inet_ntop(af, row["end"])
+    matches = selection.matches(evidence) if selection is not None else []
+    organizations = sorted({item["organization"] for item in matches if item["organization"]})
+    return {
+        "source": source.id,
+        "source_version": state["version"],
+        "snapshot": state["fingerprint"],
+        "family": family,
+        "start_ip": original_start if start is None else address(family, start),
+        "end_ip": original_end if end is None else address(family, end),
+        "geographic_start_ip": original_start,
+        "geographic_end_ip": original_end,
+        "geographic_observation_id": f"{source.id}:{state['fingerprint']}:{row['observation_id']}",
+        "country": row["country"],
+        "region": location["region"],
+        "city": location["city"],
+        "latitude": location["latitude"],
+        "longitude": location["longitude"],
+        "distance_km": round(distance, 6),
+        "accuracy_radius_km": None,
+        "provider_accuracy": location["accuracy"],
+        "asn": selection.asn if selection is not None else row["asn"],
+        "organization": (organizations[0] if len(organizations) == 1 else "")
+        if selection is not None
+        else row["organization"],
+        "native_asn": row["asn"],
+        "native_organization": row["organization"],
+        "asn_basis": "range intersection" if selection is not None else "geographic provider",
+        "asn_matches": matches,
+        "asn_organizations": organizations,
+        "license": source.license,
+        "attribution": source.attribution,
+    }
+
+
 def search(
-    snapshots, latitude, longitude, radius, family="both", limit=100, asn=None, location_collector=None
+    snapshots,
+    latitude,
+    longitude,
+    radius,
+    family="both",
+    limit=100,
+    asn=None,
+    location_collector=None,
+    asn_selection=None,
 ):
     if not all(math.isfinite(n) for n in (latitude, longitude, radius)):
         raise IPGlobeError("Coordinates and radius must be finite numbers.")
@@ -99,14 +147,19 @@ def search(
         raise IPGlobeError("Radius must be positive and no greater than half Earth's circumference.")
     if not 1 <= limit <= 100_000:
         raise IPGlobeError("Limit must be between 1 and 100000.")
-    results, total = [], 0
+    if family not in ("both", "ipv4", "ipv6"):
+        raise IPGlobeError("Family must be both, ipv4 or ipv6.")
+    if asn is not None and (asn_selection is None or asn_selection.asn != asn):
+        raise IPGlobeError("ASN filtering requires matching downloaded ASN datasets.")
+    results, total, total_geographic = [], 0, 0
     boxes = bounding_boxes(latitude, longitude, radius)
     for source, path, state in snapshots:
+        if asn_selection is not None and not asn_selection.size:
+            continue
         with closing(readonly(path)) as connection:
             locations = {}
             for min_lon, max_lon, min_lat, max_lat in boxes:
-                # R*Tree uses outward-rounded float32 bounds. Overlap queries
-                # retain boundary candidates; float64 great-circle filtering follows.
+                # Overlap queries retain outward-rounded R*Tree boundary candidates.
                 for loc in connection.execute(
                     """
                     SELECT l.* FROM spatial s JOIN locations l ON l.id=s.id
@@ -123,50 +176,50 @@ def search(
                 if family != "both":
                     condition += " AND family=?"
                     params.append(4 if family == "ipv4" else 6)
-                if asn is not None:
-                    condition += " AND asn=?"
-                    params.append(asn)
-                observations = connection.execute(
-                    f"SELECT count(*) FROM ranges INDEXED BY ranges_location WHERE {condition}", params
-                ).fetchone()[0]
-                total += observations
-                if location_collector is not None and observations:
-                    location_collector.add(source.id, loc, distance, observations)
-                if not observations or taken >= limit:
+                query = f"SELECT rowid AS observation_id,* FROM ranges INDEXED BY ranges_location WHERE {condition} ORDER BY family,start,end"
+                if asn_selection is None:
+                    observations = connection.execute(
+                        f"SELECT count(*) FROM ranges INDEXED BY ranges_location WHERE {condition}", params
+                    ).fetchone()[0]
+                    total += observations
+                    total_geographic += observations
+                    if location_collector is not None and observations:
+                        location_collector.add(source.id, loc, distance, observations)
+                    if not observations or taken >= limit:
+                        continue
+                    for row in connection.execute(query + " LIMIT ?", [*params, limit - taken]):
+                        results.append(_observation(source, state, row, loc, distance))
+                        taken += 1
                     continue
-                for row in connection.execute(
-                    f"SELECT * FROM ranges INDEXED BY ranges_location WHERE {condition} ORDER BY family,start,end LIMIT ?",
-                    [*params, limit - taken],
-                ):
-                    af = socket.AF_INET if row["family"] == 4 else socket.AF_INET6
-                    results.append(
-                        {
-                            "source": source.id,
-                            "source_version": state["version"],
-                            "snapshot": state["fingerprint"],
-                            "family": row["family"],
-                            "start_ip": socket.inet_ntop(af, row["start"]),
-                            "end_ip": socket.inet_ntop(af, row["end"]),
-                            "country": row["country"],
-                            "region": loc["region"],
-                            "city": loc["city"],
-                            "latitude": loc["latitude"],
-                            "longitude": loc["longitude"],
-                            "distance_km": round(distance, 6),
-                            "accuracy_radius_km": None,
-                            "provider_accuracy": loc["accuracy"],
-                            "asn": row["asn"],
-                            "organization": row["organization"],
-                            "license": source.license,
-                            "attribution": source.attribution,
-                        }
-                    )
-                    taken += 1
+                segments, geographic_observations = 0, 0
+                for row in connection.execute(query, params):
+                    matched = False
+                    for first, last, evidence in asn_selection.intersections(
+                        row["family"], int.from_bytes(row["start"]), int.from_bytes(row["end"])
+                    ):
+                        segments += 1
+                        if not matched:
+                            geographic_observations += 1
+                            matched = True
+                        if taken < limit:
+                            results.append(
+                                _observation(
+                                    source, state, row, loc, distance, first, last, asn_selection, evidence
+                                )
+                            )
+                            taken += 1
+                total += segments
+                total_geographic += geographic_observations
+                if location_collector is not None and segments:
+                    location_collector.add(source.id, loc, distance, segments, geographic_observations)
     selected = heapq.nsmallest(
         limit,
         results,
         key=lambda r: (r["distance_km"], r["source"], r["family"], int(ipaddress.ip_address(r["start_ip"]))),
     )
+    meaning = "Distance to the source's reported city coordinates; not verified device locations or live hosts. Geographic observations may overlap and share upstream data."
+    if asn_selection is not None:
+        meaning += " Returned segments are clipped to geographic and matching ASN range boundaries. Any selected ASN dataset can supply a match; providers may disagree."
     return {
         "query": {
             "latitude": latitude,
@@ -176,9 +229,11 @@ def search(
             "asn": asn,
         },
         "total_observations": total,
+        "total_geographic_observations": total_geographic,
+        "count_unit": "matched range segments" if asn_selection is not None else "range observations",
         "returned": len(selected),
         "truncated": total > len(selected),
-        "meaning": "Distance to the source's reported city coordinates; not verified device locations or live hosts. Observations may overlap and share upstream data.",
+        "meaning": meaning,
         "results": selected,
     }
 
