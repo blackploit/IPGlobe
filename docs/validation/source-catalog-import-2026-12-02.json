@@ -1,0 +1,220 @@
+{
+  "checked_at": "2026-12-03T02:40:23.643973+00:00",
+  "review_scope": "Five previously unsupported catalogue entries; no 1.0.0 release published.",
+  "operational_sources": [
+    {
+      "id": "dbip-city",
+      "name": "DB-IP City Lite",
+      "kind": "geographic",
+      "license": "CC-BY-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "2026-12",
+      "records": 7524275,
+      "locations": 565425,
+      "last_checked": "2026-12-02T22:47:43.242132+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://db-ip.com/db/download/ip-to-city-lite",
+      "attribution": "IP Geolocation by DB-IP \u2014 https://db-ip.com"
+    },
+    {
+      "id": "dbip-asn",
+      "name": "DB-IP ASN Lite",
+      "kind": "network",
+      "license": "CC-BY-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "2026-12",
+      "records": 489858,
+      "locations": 0,
+      "last_checked": "2026-12-02T22:47:44.000048+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://db-ip.com/db/download/ip-to-asn-lite",
+      "attribution": "IP Geolocation by DB-IP \u2014 https://db-ip.com"
+    },
+    {
+      "id": "ipapi",
+      "name": "ipapi.is Free Geolocation",
+      "kind": "geographic",
+      "license": "CC-BY-SA-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "rolling",
+      "records": 6225115,
+      "locations": 200752,
+      "last_checked": "2026-12-02T22:47:46.646160+00:00",
+      "last_error": null,
+      "upstream": [
+        "WHOIS"
+      ],
+      "homepage": "https://ipapi.is/geolocation.html",
+      "attribution": "IP geolocation data by ipapi.is \u2014 https://ipapi.is"
+    },
+    {
+      "id": "ipgeo-community",
+      "name": "ipgeo Community",
+      "kind": "geographic",
+      "license": "CC-BY-SA-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "community-2026-11-30",
+      "records": 16553595,
+      "locations": 598846,
+      "last_checked": "2026-12-02T22:47:49.499767+00:00",
+      "last_error": null,
+      "upstream": [
+        "dbip-city",
+        "iptoasn"
+      ],
+      "homepage": "https://github.com/whois-api-llc/ipgeo-community",
+      "attribution": "ipgeo / WhoisXML API; includes DB-IP Lite (CC-BY-4.0) and IPtoASN (PDDL) \u2014 https://github.com/whois-api-llc/ipgeo-community/blob/main/ATTRIBUTION.txt"
+    },
+    {
+      "id": "iptoasn",
+      "name": "IPtoASN",
+      "kind": "network",
+      "license": "PDDL-1.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "rolling",
+      "records": 719149,
+      "locations": 0,
+      "last_checked": "2026-12-02T23:55:16.651653+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://iptoasn.com",
+      "attribution": "IPtoASN by Frank Denis \u2014 https://iptoasn.com"
+    },
+    {
+      "id": "iplocate-country",
+      "name": "IPLocate Country",
+      "kind": "country",
+      "license": "CC-BY-SA-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "sha256:e3f3cfcddef3c01f",
+      "records": 2153638,
+      "locations": 0,
+      "last_checked": "2026-12-02T22:47:50.618965+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://github.com/iplocate/ip-address-databases",
+      "attribution": "IP address data powered by IPLocate.io \u2014 https://iplocate.io"
+    },
+    {
+      "id": "iplocate-asn",
+      "name": "IPLocate ASN",
+      "kind": "network",
+      "license": "CC-BY-SA-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "sha256:74ab28d54167b18b",
+      "records": 1341479,
+      "locations": 0,
+      "last_checked": "2026-12-02T22:47:51.439815+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://github.com/iplocate/ip-address-databases",
+      "attribution": "IP address data powered by IPLocate.io \u2014 https://iplocate.io"
+    },
+    {
+      "id": "ipscope",
+      "name": "ipscope Lite",
+      "kind": "network",
+      "license": "CC-BY-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "2026-12-02",
+      "records": 3178499,
+      "locations": 0,
+      "last_checked": "2026-12-02T22:47:52.629527+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://ipscope.io/products/lite",
+      "attribution": "IP data by ipscope \u2014 https://ipscope.io"
+    },
+    {
+      "id": "geonames",
+      "name": "GeoNames Cities",
+      "kind": "places",
+      "license": "CC-BY-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "rolling",
+      "records": 237587,
+      "locations": 237587,
+      "last_checked": "2026-12-02T22:47:53.794152+00:00",
+      "last_error": null,
+      "upstream": [],
+      "homepage": "https://download.geonames.org/export/dump/",
+      "attribution": "GeoNames \u2014 https://www.geonames.org"
+    },
+    {
+      "id": "ipinfo",
+      "name": "IPinfo Lite (community mirror)",
+      "kind": "network",
+      "license": "CC-BY-SA-4.0",
+      "enabled": true,
+      "status": "ready",
+      "reason": null,
+      "version": "2.0.0-2026-12-02",
+      "records": 3515308,
+      "locations": 0,
+      "last_checked": "2026-12-03T02:30:22.582628+00:00",
+      "last_error": null,
+      "upstream": [
+        "IPinfo Lite"
+      ],
+      "homepage": "https://github.com/Alice39s/ipinfo-csv-lite",
+      "attribution": "IP address data powered by IPinfo \u2014 https://ipinfo.io; distribution: Alice39s/ipinfo-csv-lite (community mirror)"
+    }
+  ],
+  "ipinfo": {
+    "version": "2.0.0-2026-12-02",
+    "fingerprint": "8fd2400c96d63d8e4f418048d65ad006b9887814337eaa5cdb18de23fb4b3fef",
+    "stats": {
+      "coarse_locations": 0,
+      "invalid_coordinates": 0,
+      "locations": 0,
+      "records": 3515308,
+      "without_coordinates": 3515308
+    },
+    "license": "CC-BY-SA-4.0",
+    "attribution": "IP address data powered by IPinfo \u2014 https://ipinfo.io; distribution: Alice39s/ipinfo-csv-lite (community mirror)",
+    "upstream": [
+      "IPinfo Lite"
+    ],
+    "artifacts": [
+      {
+        "bytes": 22635708,
+        "etag": "\"0x8DF506D8B8319E7\"",
+        "last_modified": "Wed, 02 Dec 2026 12:12:33 GMT",
+        "name": "ipinfo-lite.csv.gz",
+        "sha256": "5ccf15983b52bc52229bb093c66b57525487ea5c6a0044d5013590d108c7d2a4",
+        "url": "https://github.com/Alice39s/ipinfo-csv-lite/releases/download/2.0.0-2026-12-02/ipinfo-lite.csv.gz"
+      }
+    ]
+  },
+  "ipinfo_distribution": {
+    "distribution": "community mirror",
+    "mirror_repository": "Alice39s/ipinfo-csv-lite",
+    "publisher": "IPinfo",
+    "publisher_homepage": "https://ipinfo.io/developers/ipinfo-lite-database",
+    "release_url": "https://github.com/Alice39s/ipinfo-csv-lite/releases/tag/2.0.0-2026-12-02",
+    "release_id": 466254664,
+    "published_at": "2026-12-02T12:12:39Z",
+    "immutable": true,
+    "origin_verification": "Mirror declaration and reviewed build pipeline; IPGlobe verifies mirror hashes, not an IPinfo signature."
+  }
+}

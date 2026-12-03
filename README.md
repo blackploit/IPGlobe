@@ -83,7 +83,7 @@ ipglobe sources enable ipscope
 ipglobe doctor
 ```
 
-Nine dataset adapters from seven publishers are enabled by default. No accounts or keys are needed:
+Ten dataset adapters from eight data publishers are enabled by default. No accounts or keys are needed:
 
 | ID | Data | License | Channel |
 | --- | --- | --- | --- |
@@ -96,12 +96,15 @@ Nine dataset adapters from seven publishers are enabled by default. No accounts 
 | `iplocate-asn` | ASN and organization | CC BY-SA 4.0 | Publisher's Git LFS mirror |
 | `ipscope` | Country and ASN | CC BY 4.0 | Official manifest with SHA-256 |
 | `geonames` | City names, aliases, countries and coordinates | CC BY 4.0 | Official cities500 and countryInfo files |
+| `ipinfo` | Country and ASN, IPv4/IPv6 | CC BY-SA 4.0 | Reviewed Alice39s community mirror; immutable GitHub releases and SHA-256 |
 
 IPLocate's mirror may lag its account download channel. `rolling` means no trustworthy release date was available; the content fingerprint identifies the imported files. Source check time and dataset version are distinct.
 
-IP2Location DB11, IPinfo Lite and MaxMind are listed as **blocked** because their channels require credentials or applicable agreements; their adapters are not included in this release. Arbitrary geofeeds and ip-api.dev are blocked pending upstream reuse review. `sources list` explains each exclusion. Public availability alone is not treated as an open license.
+The operational catalogue contains implemented adapters only. IP2Location DB11, MaxMind, arbitrary operator geofeeds and ip-api.dev were reviewed and removed from `sources list`; their download, format, freshness and reuse constraints are recorded in the [source review](docs/source-review-2026-12-02.md). No account or token is requested for supported sources.
 
-The catalogue is reviewed and finite. This release includes all account-free sources admitted by that review, not every IP dataset on the Internet. Additions require an official channel, appropriate data rights, a streaming adapter and real-data qualification.
+IPinfo Lite is downloaded through **Alice39s/ipinfo-csv-lite, a community mirror**, rather than IPinfo’s authenticated download endpoint. Its source label, attribution and saved release metadata identify that distinction. The adapter requires an immutable stable release, matching GitHub asset and manifest SHA-256 values, and the expected database license. It retains the license, checksums and release details locally. IPGlobe verifies the mirror’s artifact integrity; this does not authenticate the dataset directly against an IPinfo signature. The mirror supplies country and ASN context, not city coordinates, and therefore does not add map points.
+
+The catalogue is reviewed and finite. This release includes all account-free sources admitted by that review, not every IP dataset on the Internet. Additions require an official channel, appropriate data rights, explicit publisher/distributor provenance, a streaming adapter and real-data qualification. A reviewed community mirror may provide the account-free channel when the original data license permits redistribution.
 
 ## Results and exports
 
@@ -126,7 +129,7 @@ ipglobe --offline near "Santiago, Chile" --asn 13335 --source dbip-city --asn-so
 ipglobe --offline near "Santiago, Chile" --asn 13335 --asn-source iptoasn --asn-source iplocate-asn --family ipv6
 ```
 
-By default, `--asn` uses all **enabled, ready ASN datasets**: DB-IP ASN, IPtoASN, IPLocate ASN and ipscope. Repeat `--asn-source` to select a subset. Country-only datasets do not participate. If no ASN dataset is ready, the query fails with setup guidance instead of falling back to a native field. Existing downloads work immediately; no migration or redownload is required.
+By default, `--asn` uses all **enabled, ready ASN datasets**: DB-IP ASN, IPtoASN, IPLocate ASN, ipscope and IPinfo Lite. Repeat `--asn-source` to select a subset. Country-only datasets do not participate. If no ASN dataset is ready, the query fails with setup guidance instead of falling back to a native field. Existing downloads work immediately; no migration or redownload is required.
 
 The policy is **any selected ASN dataset**, not consensus. A provider can attribute a range differently from another provider or from the geographic dataset. Each geographic interval is intersected with the matching ASN intervals, using inclusive endpoints, and split wherever the supporting evidence changes. Holes stay excluded; adjacent geographic observations remain separate. Agreement adds evidence rather than duplicate rows. Neither IPv4 nor IPv6 addresses are enumerated.
 
@@ -167,7 +170,7 @@ python scripts/validate_viewport_data.py --url http://127.0.0.1:8765
 
 Browser assets are pinned in `frontend/package-lock.json` and bundled in the Python wheel with their license notices. To reproduce them, use Node.js 22+, run `npm ci --ignore-scripts` and `npm run vendor` inside `frontend/`. CI verifies that this produces the committed assets. The Playwright CLI check in `scripts/validate_map_browser.cjs` exercises real map interactions against a running server; run it with `playwright-cli --session ipglobe run-code --filename scripts/validate_map_browser.cjs` after opening the app in that session. The additional `scripts/validate_viewport_browser.cjs` check exercises real wheel zoom, dragging, cluster expansion, stale-response protection, visible exports, camera restoration and responsive viewport changes. Browser captures are stored under ignored `output/playwright/`.
 
-Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
+Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places, structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
 
 ## Attribution and license
 
@@ -180,5 +183,6 @@ Code remains under **GPL v2**, preserving the original license. Dataset licenses
 - **IPLocate:** IP address data powered by [IPLocate.io](https://iplocate.io), CC BY-SA 4.0.
 - **ipscope:** IP data by [ipscope](https://ipscope.io), CC BY 4.0.
 - **GeoNames:** [GeoNames](https://www.geonames.org), CC BY 4.0.
+- **IPinfo:** IP address data powered by [IPinfo](https://ipinfo.io), CC BY-SA 4.0; distributed through the [Alice39s community mirror](https://github.com/Alice39s/ipinfo-csv-lite).
 
 Lineage remains visible: DB-IP and an ipgeo derivative are not independent confirmations. Provider locations are never averaged into invented coordinates.
