@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-03T01:36:56.090Z",
+  "checks": {
+    "collapsedTableRequeriesVisibleBounds": true,
+    "reopenedTableRestoresVisibleScope": true
+  },
+  "before": {
+    "height": 567.5,
+    "query": {
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "radius_km": 25,
+      "family": "both",
+      "asn": 13335,
+      "bounds": {
+        "west": -1.1297961095938263,
+        "south": 51.185961380217805,
+        "east": 0.8741961095960278,
+        "north": 51.8276884614408
+      },
+      "asn_sources": [
+        "iplocate-asn"
+      ]
+    },
+    "total": 1057,
+    "locations": 70
+  },
+  "collapsed": {
+    "height": 785.5,
+    "query": {
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "radius_km": 25,
+      "family": "both",
+      "asn": 13335,
+      "bounds": {
+        "west": -1.1297961095955316,
+        "south": 51.06177817068095,
+        "east": 0.8741961095950046,
+        "north": 51.94980438186576
+      },
+      "asn_sources": [
+        "iplocate-asn"
+      ]
+    },
+    "total": 1057,
+    "locations": 70
+  },
+  "reopened": {
+    "height": 567.5,
+    "query": {
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "radius_km": 25,
+      "family": "both",
+      "asn": 13335,
+      "bounds": {
+        "west": -1.1297961095938263,
+        "south": 51.185961380217805,
+        "east": 0.8741961095960278,
+        "north": 51.8276884614408
+      },
+      "asn_sources": [
+        "iplocate-asn"
+      ]
+    },
+    "total": 1057,
+    "locations": 70
+  }
+}

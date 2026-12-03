@@ -1,0 +1,270 @@
+{
+  "checked_at": "2026-12-03T01:29:10.759208+00:00",
+  "engine_version": "0.4.0",
+  "scope": "Visible-area/radius intersection, exact ASN segments and shared CLI behavior; not physical location verification.",
+  "reference": "Independent full location scans and boundary reference, filtering original coordinates before display aggregation.",
+  "cases": [
+    {
+      "case": "Santiago / complete fitted radius",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -72.0,
+          "south": -34.0,
+          "east": -69.0,
+          "north": -33.0
+        },
+        "asn_sources": null
+      },
+      "observations": 54689,
+      "source_locations": 1584,
+      "returned": 5,
+      "api_seconds": 0.1612,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / central viewport",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -70.7,
+          "south": -33.5,
+          "east": -70.65,
+          "north": -33.4
+        },
+        "asn_sources": null
+      },
+      "observations": 7211,
+      "source_locations": 293,
+      "returned": 5,
+      "api_seconds": 0.0504,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / narrow DB-IP viewport",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -70.67,
+          "south": -33.45,
+          "east": -70.66,
+          "north": -33.44
+        },
+        "asn_sources": null
+      },
+      "observations": 2320,
+      "source_locations": 5,
+      "returned": 5,
+      "api_seconds": 0.016,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / IPv6 ipgeo viewport",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": null,
+        "bounds": {
+          "west": -70.7,
+          "south": -33.5,
+          "east": -70.6,
+          "north": -33.4
+        },
+        "asn_sources": null
+      },
+      "observations": 3498,
+      "source_locations": 87,
+      "returned": 5,
+      "api_seconds": 0.0618,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / viewport outside radius",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -75.0,
+          "south": -33.5,
+          "east": -74.9,
+          "north": -33.4
+        },
+        "asn_sources": null
+      },
+      "observations": 0,
+      "source_locations": 0,
+      "returned": 0,
+      "api_seconds": 0.0092,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / DB-IP ASN viewport",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "bounds": {
+          "west": -70.7,
+          "south": -33.5,
+          "east": -70.65,
+          "north": -33.4
+        },
+        "asn_sources": [
+          "dbip-asn"
+        ]
+      },
+      "observations": 87,
+      "source_locations": 4,
+      "returned": 5,
+      "api_seconds": 0.1476,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / ipapi AS7418 viewport",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 7418,
+        "bounds": {
+          "west": -70.7,
+          "south": -33.5,
+          "east": -70.6,
+          "north": -33.4
+        },
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "observations": 195,
+      "source_locations": 3,
+      "returned": 5,
+      "api_seconds": 0.5444,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "London / DB-IP AS13335 viewport",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 13335,
+        "bounds": {
+          "west": -0.15,
+          "south": 51.49,
+          "east": -0.1,
+          "north": 51.52
+        },
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "observations": 496,
+      "source_locations": 2,
+      "returned": 5,
+      "api_seconds": 2.935,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "London / ipapi IPv6 AS13335 viewport",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": 13335,
+        "bounds": {
+          "west": -0.15,
+          "south": 51.49,
+          "east": -0.1,
+          "north": 51.52
+        },
+        "asn_sources": [
+          "dbip-asn",
+          "iptoasn",
+          "iplocate-asn",
+          "ipscope"
+        ]
+      },
+      "observations": 2,
+      "source_locations": 1,
+      "returned": 2,
+      "api_seconds": 0.74,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    },
+    {
+      "case": "Dateline / wrapped viewport",
+      "query": {
+        "latitude": 0.0,
+        "longitude": 179.9,
+        "radius_km": 250.0,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": 179.8,
+          "south": -1.0,
+          "east": -179.8,
+          "north": 1.0
+        },
+        "asn_sources": null
+      },
+      "observations": 0,
+      "source_locations": 0,
+      "returned": 0,
+      "api_seconds": 0.0062,
+      "matches_independent_location_and_boundary_reference": true,
+      "matches_cli": true,
+      "complete_visible_map_weights_preserved": true
+    }
+  ],
+  "copied_browser_command": {
+    "command": "ipglobe --offline near --lat -33.4489 --lon -70.6693 --radius 25km --family ipv6 --bounds=-70.71667854003863,-33.46923633642235,-70.62192145996062,-33.428558894157135 --source dbip-city --asn 13335 --asn-source dbip-asn --limit 200 --format json",
+    "observations": 21,
+    "matches_browser_query_and_count": true
+  }
+}

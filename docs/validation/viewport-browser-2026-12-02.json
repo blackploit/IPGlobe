@@ -1,0 +1,238 @@
+{
+  "checkedAt": "2026-12-03T01:34:15.041Z",
+  "checks": {
+    "initialVisibleScope": true,
+    "zoomUpdatesCountersTableAndSources": true,
+    "panUpdatesVisibleScope": true,
+    "emptyViewClearsResults": true,
+    "fitRestoresRadiusResults": true,
+    "clusterExpansionUpdatesResults": true,
+    "supersededResponseCannotOverwriteView": true,
+    "invalidFilterRemainsInvalidAfterZoom": true,
+    "activeFiltersSurviveViewportChanges": true,
+    "copiedCliIncludesViewport": true,
+    "exportContainsVisibleScope": true,
+    "hashRestoresCameraAndFilters": true,
+    "responsiveViewportUpdatesResults": true,
+    "noBrowserExceptions": true
+  },
+  "samples": [
+    {
+      "name": "Initial fitted radius",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -71.41674598636848,
+          "south": -33.769460459882126,
+          "east": -69.92185401363531,
+          "north": -33.127735333458034
+        },
+        "asn_sources": null
+      },
+      "observations": 54689,
+      "locations": 1584,
+      "returned": 200,
+      "zoom": 9.020336320211673
+    },
+    {
+      "name": "Mouse wheel zoom",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -71.0866925963154,
+          "south": -33.62801593690887,
+          "east": -70.14222198704681,
+          "north": -33.22246337874027
+        },
+        "asn_sources": null
+      },
+      "observations": 54612,
+      "locations": 1576,
+      "returned": 200,
+      "zoom": 9.682799745528435
+    },
+    {
+      "name": "Mouse drag pan",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -70.94622540221724,
+          "south": -33.58411600531917,
+          "east": -70.00175479294865,
+          "north": -33.178357998435935
+        },
+        "asn_sources": null
+      },
+      "observations": 53019,
+      "locations": 1524,
+      "returned": 200,
+      "zoom": 9.682799745528435
+    },
+    {
+      "name": "Viewport outside the search circle",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -75.09475708007812,
+          "south": -33.04087724992094,
+          "east": -74.9052429199221,
+          "north": -32.959103802256614
+        },
+        "asn_sources": null
+      },
+      "observations": 0,
+      "locations": 0,
+      "returned": 0,
+      "zoom": 12
+    },
+    {
+      "name": "Fit search area",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -71.41674598636848,
+          "south": -33.769460459882126,
+          "east": -69.92185401363531,
+          "north": -33.127735333458034
+        },
+        "asn_sources": null
+      },
+      "observations": 54689,
+      "locations": 1584,
+      "returned": 200,
+      "zoom": 9.020336320211673
+    },
+    {
+      "name": "Cluster expansion",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -70.9649152386661,
+          "south": -33.56937598256094,
+          "east": -70.21746925229974,
+          "north": -33.24836416986714
+        },
+        "asn_sources": null
+      },
+      "observations": 51909,
+      "locations": 1506,
+      "returned": 200,
+      "zoom": 10.020336320211673
+    },
+    {
+      "name": "Latest viewport during overlapping requests",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "both",
+        "asn": null,
+        "bounds": {
+          "west": -70.77805374207514,
+          "south": -33.48923429138416,
+          "east": -70.40433074889171,
+          "north": -33.32872829609047
+        },
+        "asn_sources": null
+      },
+      "observations": 49507,
+      "locations": 1340,
+      "returned": 200,
+      "zoom": 11.020336320211673
+    },
+    {
+      "name": "IPv6, source and ASN dataset retained after zoom",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "ipv6",
+        "asn": 13335,
+        "bounds": {
+          "west": -70.71667854003863,
+          "south": -33.46923633642235,
+          "east": -70.62192145996062,
+          "north": -33.428558894157135
+        },
+        "asn_sources": [
+          "dbip-asn"
+        ]
+      },
+      "observations": 21,
+      "locations": 1,
+      "returned": 21,
+      "zoom": 13
+    },
+    {
+      "name": "Restored camera and filters",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "ipv6",
+        "asn": 13335,
+        "bounds": {
+          "west": -70.71667854003863,
+          "south": -33.46923633642235,
+          "east": -70.62192145996062,
+          "north": -33.428558894157135
+        },
+        "asn_sources": [
+          "dbip-asn"
+        ]
+      },
+      "observations": 21,
+      "locations": 1,
+      "returned": 21,
+      "zoom": 13
+    },
+    {
+      "name": "Mobile viewport resize",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25,
+        "family": "ipv6",
+        "asn": 13335,
+        "bounds": {
+          "west": -70.68603698425278,
+          "south": -33.46540573630897,
+          "east": -70.65256301574664,
+          "north": -33.43239112194345
+        },
+        "asn_sources": [
+          "dbip-asn"
+        ]
+      },
+      "observations": 21,
+      "locations": 1,
+      "returned": 21,
+      "zoom": 13
+    }
+  ],
+  "copyCommand": "ipglobe --offline near --lat -33.4489 --lon -70.6693 --radius 25km --family ipv6 --bounds=-70.71667854003863,-33.46923633642235,-70.62192145996062,-33.428558894157135 --source dbip-city --asn 13335 --asn-source dbip-asn --limit 200 --format json"
+}

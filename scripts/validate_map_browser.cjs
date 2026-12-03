@@ -51,6 +51,8 @@ async (page) => {
   await page.mouse.click(target.x,target.y);
   await waitForMap(async zoom=>{const {map}=await import('/app.js');return map.getZoom()>zoom+.1;},target.zoom);
   checks.clusterExpansion = true;
+  await page.getByRole('button',{name:'Fit map to search area'}).click();
+  await settled();
 
   await page.getByRole('spinbutton',{name:'Search radius in kilometers'}).fill('10');
   const smaller = await settled({radius_km:10});

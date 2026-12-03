@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-03T01:35:55.558Z",
+  "checks": {
+    "completeSegmentAndParentCounts": true,
+    "geographicSourceWithoutNativeAsn": true,
+    "specificAsnDataset": true,
+    "cliCopyRetainsDataset": true,
+    "hashRestoresDataset": true,
+    "ipapiAndClippedRanges": true,
+    "popupBoundaryEvidence": true,
+    "jsonExportWithEvidence": true,
+    "ipv6AsnIntersections": true,
+    "alternateAsnDataset": true,
+    "emptyResultGuidance": true,
+    "invalidAsnClearsStaleExport": true,
+    "resetCountSemantics": true,
+    "busyQueryRetry": true,
+    "mobileDatasetControl": true,
+    "noBrowserExceptions": true
+  },
+  "dbipSegments": 217,
+  "londonIpapiSegments": 5447,
+  "ipv6Segments": 5402
+}

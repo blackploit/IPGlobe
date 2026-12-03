@@ -4,7 +4,7 @@
 
 IPGlobe is a local-first CLI and interactive map for finding published IP range observations around a city or coordinates. It downloads account-free open datasets, builds spatial indexes and keeps each provider's observations and provenance separate.
 
-Version **0.3.0** adds exact ASN range filtering across all geographic sources, shared by the CLI and interactive map. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
+Version **0.4.0** makes the map counters, source counts and result table follow the visible area, while retaining the shared CLI engine and exact ASN range filtering. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
 
 ## Install
 
@@ -48,17 +48,27 @@ ipglobe --offline map
 The command prepares enabled sources when needed, serves the bundled interface on **http://127.0.0.1:8765**, and opens your browser. Ctrl+C stops the server. It binds only to loopback; this is a local application, not a hosted service. The default port can be changed. A browser with WebGL2 support is required; Node.js is not needed to install or run the map.
 
 - Search locally by city or `latitude, longitude`. Ambiguous names offer candidates; autocomplete uses the installed GeoNames index.
-- Adjust the radius with the slider or numeric field (0.1–2,000 km in the map), click to choose a center or drag its pin.
+- Adjust the radius with the slider or numeric field (0.1–2,000 km in the map), click to choose a center or drag its pin. Zooming, panning and resizing automatically update visible totals, source counts and the result table. The selected center, radius, sources, family and ASN remain search constraints.
 - Filter by geographic source, IPv4/IPv6 and ASN. The ASN filter intersects every geographic source with the installed ASN datasets. Choose all ready datasets (a match from any one is enough) or a specific dataset to compare attribution. Returned segments respect both geographic and ASN range boundaries.
 - Click weighted clusters to zoom, and click a source location or table row for details. Cluster labels count range observations, or matched segments with an ASN filter, not devices. Details show supporting ASN datasets, their original ranges and the geographic provider's native ASN.
 - Inspect versions, provider lineage and licenses; export JSON or copy the corresponding CLI command.
-- Use the responsive filter drawer on narrow screens. Map position and filters are retained in the URL hash.
+- Use the responsive filter drawer on narrow screens. The search center, camera center, zoom and filters are retained in the URL hash.
 
-The map covers **all matching observations**, independently of the table's first 200 rows. It groups records by source location before browser clustering. Very dense queries use bounded geographic display cells with preserved observation/location weights; the interface identifies these aggregates. Narrow the radius to inspect individual source locations. JSON export includes the complete weighted map and the displayed range sample, with totals and truncation metadata.
+The counters and table cover **all matching observations whose reported source coordinates are in the visible map and within the selected radius**. Totals are independent of the table's first 200 rows: zooming fetches a new sample from that area, including ranges absent from the previous sample. Source badges and clusters use the same visible scope. Moving beyond the search circle produces an empty result; use the fit-area button to see the complete radius again.
+
+The map stays north-up without tilt so its geographic viewport matches the visible rectangle. Queries wait briefly for camera movement to settle, cancel superseded requests and prevent old responses from overwriting the new view. Results and exports are marked as updating during movement. The API filters original source coordinates **before** bounded display cells and browser clustering, so an aggregate's center never decides which original locations count. Very dense visible queries retain all observation/location weights; the interface identifies aggregates. JSON export includes the complete weighted visible map and the displayed range sample, with viewport bounds, totals and truncation metadata. Copied CLI commands reproduce the visible scope using `--bounds`.
 
 Street cartography comes from OpenFreeMap / OpenMapTiles / OpenStreetMap and needs a connection. `--offline map` uses bundled Natural Earth country geometry and Noto Sans glyphs, with no remote browser resources. Place lookup and IP queries stay local in both modes. Detailed cartography falls back to the local basemap if its resources fail. Provider license notices remain available in both modes.
 
-The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Geographic filters are repeated `source` parameters; ASN dataset filters are repeated `asn_source` parameters and require `asn`. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
+The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Supply `west`, `south`, `east` and `north` together to intersect the radius with a viewport; omitting all four returns the complete radius. Bounds are inclusive; `west > east` crosses the antimeridian. Geographic filters are repeated `source` parameters; ASN dataset filters are repeated `asn_source` parameters and require `asn`. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
+
+The CLI can reproduce the same viewport intersection:
+
+```bash
+ipglobe --offline near --lat -33.4489 --lon -70.6693 --radius 25km --bounds=-70.7,-33.5,-70.65,-33.4 --format json
+```
+
+`scope.kind` distinguishes `viewport` from `radius`; `query.bounds` identifies an applied viewport. This is a filter on published location estimates, not an IP interval or a network boundary. Dataset licenses and ASN interval provenance are preserved.
 
 ## Manage sources
 
@@ -152,9 +162,10 @@ python scripts/validate_real_data.py
 # With a running local map:
 python scripts/validate_map_data.py --url http://127.0.0.1:8765
 python scripts/validate_asn_data.py --url http://127.0.0.1:8765
+python scripts/validate_viewport_data.py --url http://127.0.0.1:8765
 ```
 
-Browser assets are pinned in `frontend/package-lock.json` and bundled in the Python wheel with their license notices. To reproduce them, use Node.js 22+, run `npm ci --ignore-scripts` and `npm run vendor` inside `frontend/`. CI verifies that this produces the committed assets. The Playwright CLI check in `scripts/validate_map_browser.cjs` exercises real map interactions against a running server; run it with `playwright-cli --session ipglobe run-code --filename scripts/validate_map_browser.cjs` after opening the app in that session. Browser captures are stored under ignored `output/playwright/`.
+Browser assets are pinned in `frontend/package-lock.json` and bundled in the Python wheel with their license notices. To reproduce them, use Node.js 22+, run `npm ci --ignore-scripts` and `npm run vendor` inside `frontend/`. CI verifies that this produces the committed assets. The Playwright CLI check in `scripts/validate_map_browser.cjs` exercises real map interactions against a running server; run it with `playwright-cli --session ipglobe run-code --filename scripts/validate_map_browser.cjs` after opening the app in that session. The additional `scripts/validate_viewport_browser.cjs` check exercises real wheel zoom, dragging, cluster expansion, stale-response protection, visible exports, camera restoration and responsive viewport changes. Browser captures are stored under ignored `output/playwright/`.
 
 Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
 

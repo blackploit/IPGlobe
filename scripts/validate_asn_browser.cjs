@@ -65,6 +65,8 @@ async (page) => {
   const download = await downloadPromise;
   await download.saveAs('output/playwright/asn-export.json');
   checks.jsonExportWithEvidence = true;
+  await page.getByRole('button',{name:'Fit map to search area'}).click();
+  await settled();
   await page.getByRole('radio',{name:'IPv6',exact:true}).check();
   const ipv6 = await settled({family:'ipv6'});
   assert(ipv6.total_observations>0 && ipv6.results.every(r=>r.family===6 && r.asn_matches.length), 'IPv6 ASN intersections failed');
