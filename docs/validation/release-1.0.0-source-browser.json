@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-03T03:11:25.234Z",
+  "checks": {
+    "onlyImplementedSourcesListed": true,
+    "mirrorDistributionIsExplicit": true,
+    "ipinfoAsnFilterAndCompleteWeights": true,
+    "intersectsGeographicSourceWithoutNativeAsn": true,
+    "ipinfoIpv6Filter": true,
+    "jsonExportWithIpinfoEvidence": true,
+    "noBrowserExceptions": true
+  },
+  "ipinfoObservations": 428,
+  "dbipObservations": 214,
+  "ipv6Observations": 203,
+  "readyAsnDatasets": [
+    "dbip-asn",
+    "iptoasn",
+    "iplocate-asn",
+    "ipscope",
+    "ipinfo"
+  ],
+  "tested_runtime_tree": "cc1706c1a22b8929962cb8bc550897522b2f9265",
+  "offline_browser_server": true
+}

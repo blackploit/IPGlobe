@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-12-03T03:11:10.509Z",
+  "checks": {
+    "collapsedTableRequeriesVisibleBounds": true,
+    "reopenedTableRestoresVisibleScope": true
+  },
+  "before": {
+    "height": 567.5,
+    "query": {
+      "latitude": -33.4489,
+      "longitude": -70.6693,
+      "radius_km": 25,
+      "family": "ipv6",
+      "asn": 13335,
+      "bounds": {
+        "west": -70.71667854003863,
+        "south": -33.46923633642235,
+        "east": -70.62192145996062,
+        "north": -33.428558894157135
+      },
+      "asn_sources": [
+        "dbip-asn"
+      ]
+    },
+    "total": 21,
+    "locations": 1
+  },
+  "collapsed": {
+    "height": 785.5,
+    "query": {
+      "latitude": -33.4489,
+      "longitude": -70.6693,
+      "radius_km": 25,
+      "family": "ipv6",
+      "asn": 13335,
+      "bounds": {
+        "west": -70.71667854003817,
+        "south": -33.47704021278483,
+        "east": -70.62192145996039,
+        "north": -33.420750654203495
+      },
+      "asn_sources": [
+        "dbip-asn"
+      ]
+    },
+    "total": 21,
+    "locations": 1
+  },
+  "reopened": {
+    "height": 567.5,
+    "query": {
+      "latitude": -33.4489,
+      "longitude": -70.6693,
+      "radius_km": 25,
+      "family": "ipv6",
+      "asn": 13335,
+      "bounds": {
+        "west": -70.71667854003863,
+        "south": -33.46923633642235,
+        "east": -70.62192145996062,
+        "north": -33.428558894157135
+      },
+      "asn_sources": [
+        "dbip-asn"
+      ]
+    },
+    "total": 21,
+    "locations": 1
+  },
+  "tested_runtime_tree": "cc1706c1a22b8929962cb8bc550897522b2f9265",
+  "offline_browser_server": true
+}

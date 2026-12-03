@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "offline": true,
+  "readySources": 10,
+  "resourceHosts": [
+    "127.0.0.1"
+  ]
+}
