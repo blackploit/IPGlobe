@@ -25,7 +25,7 @@ def main():
     wheel = assets / f"ipglobe-{version}-py3-none-any.whl"
     with zipfile.ZipFile(wheel) as package:
         assert "ipglobe/web/app.js" in package.namelist()
-        assert "ipglobe/web/vendor/maplibre-gl.js" in package.namelist()
+        assert "ipglobe/web/vendor/maplibre-gl.mjs" in package.namelist()
         assert (
             package.read("ipglobe/schemas/contract-v1.schema.json")
             == (assets / "ipglobe-contract-v1.schema.json").read_bytes()
@@ -87,7 +87,7 @@ with Reporter(quiet=True) as reporter:
         assert client.get('/api/schema').json() == schema
         assert client.get('/').status_code == 200
         assert client.get('/app.js').status_code == 200
-        assert client.get('/vendor/maplibre-gl.js').status_code == 200
+        assert client.get('/vendor/maplibre-gl.mjs').status_code == 200
         assert client.get('/api/openapi.json').json()['info']['version'] == ipglobe.__version__
 print(json.dumps({'installed_package': ipglobe.__file__, 'version': ipglobe.__version__, 'checks': 12}))
 """
