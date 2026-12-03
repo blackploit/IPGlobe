@@ -1,0 +1,1337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/blackploit/IPGlobe/releases/download/v1.0.0/ipglobe-contract-v1.schema.json",
+  "title": "IPGlobe wire contract v1",
+  "description": "Version 1 of search, API errors/status/places, source-list arrays and GeoJSON exports. Unknown fields are permitted for additive 1.x evolution.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/search"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/places"
+    },
+    {
+      "$ref": "#/$defs/sourceList"
+    },
+    {
+      "$ref": "#/$defs/geojsonExport"
+    }
+  ],
+  "$defs": {
+    "bounds": {
+      "type": "object",
+      "properties": {
+        "west": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "south": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "east": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "north": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "radius",
+            "viewport"
+          ]
+        },
+        "bounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bounds"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "within_search_radius": {
+          "const": true
+        }
+      },
+      "required": [
+        "kind",
+        "bounds",
+        "within_search_radius"
+      ],
+      "additionalProperties": true
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "radius_km": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "family": {
+          "enum": [
+            "both",
+            "ipv4",
+            "ipv6"
+          ]
+        },
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asn_sources": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bounds": {
+          "$ref": "#/$defs/bounds"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "radius_km",
+        "family",
+        "asn",
+        "asn_sources"
+      ],
+      "additionalProperties": true
+    },
+    "asnSource": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "name",
+        "version",
+        "snapshot",
+        "license",
+        "attribution"
+      ],
+      "additionalProperties": true
+    },
+    "asnMatch": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "asn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "organization": {
+          "type": "string"
+        },
+        "start_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "end_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "scope": {
+          "const": "Entire returned interval"
+        }
+      },
+      "required": [
+        "source",
+        "name",
+        "version",
+        "snapshot",
+        "license",
+        "attribution",
+        "asn",
+        "organization",
+        "start_ip",
+        "end_ip",
+        "scope"
+      ],
+      "additionalProperties": true
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "lookup_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "scope": {
+          "const": "First address of the returned interval only"
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "type": "string"
+        },
+        "start_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "end_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "version",
+        "snapshot",
+        "lookup_ip",
+        "scope",
+        "license",
+        "attribution",
+        "asn",
+        "organization",
+        "country",
+        "start_ip",
+        "end_ip"
+      ],
+      "additionalProperties": true
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "source_version": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "family": {
+          "enum": [
+            4,
+            6
+          ]
+        },
+        "start_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "end_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "geographic_start_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "geographic_end_ip": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "ipv4"
+            },
+            {
+              "format": "ipv6"
+            }
+          ]
+        },
+        "geographic_observation_id": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "distance_km": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accuracy_radius_km": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_accuracy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_organization": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asn_basis": {
+          "enum": [
+            "range intersection",
+            "geographic provider"
+          ]
+        },
+        "asn_matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asnMatch"
+          }
+        },
+        "asn_organizations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "start_ip_context": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "source_version",
+        "snapshot",
+        "family",
+        "start_ip",
+        "end_ip",
+        "geographic_start_ip",
+        "geographic_end_ip",
+        "geographic_observation_id",
+        "country",
+        "region",
+        "city",
+        "latitude",
+        "longitude",
+        "distance_km",
+        "accuracy_radius_km",
+        "provider_accuracy",
+        "asn",
+        "organization",
+        "native_asn",
+        "native_organization",
+        "asn_basis",
+        "asn_matches",
+        "asn_organizations",
+        "license",
+        "attribution",
+        "start_ip_context"
+      ],
+      "additionalProperties": true
+    },
+    "searchSource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "upstream": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "snapshot",
+        "checked_at",
+        "license",
+        "attribution",
+        "upstream"
+      ],
+      "additionalProperties": true
+    },
+    "asnFilter": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "const": "any selected ASN dataset"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asnSource"
+          }
+        },
+        "inclusive_boundaries": {
+          "const": true
+        },
+        "native_asn_used_for_filter": {
+          "const": false
+        }
+      },
+      "required": [
+        "policy",
+        "sources",
+        "inclusive_boundaries",
+        "native_asn_used_for_filter"
+      ],
+      "additionalProperties": true
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Point"
+        },
+        "coordinates": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": true
+    },
+    "mapProperties": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "distance_km": {
+          "type": "number",
+          "minimum": 0
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "geographic_observations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "aggregated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "city",
+        "region",
+        "country",
+        "distance_km",
+        "observations",
+        "geographic_observations",
+        "locations",
+        "aggregated"
+      ],
+      "additionalProperties": true
+    },
+    "mapFeature": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Feature"
+        },
+        "id": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "properties": {
+          "$ref": "#/$defs/mapProperties"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "geometry",
+        "properties"
+      ],
+      "additionalProperties": true
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapFeature"
+          }
+        },
+        "total_locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_geographic_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "display_features": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grid_degrees": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "complete": {
+          "const": true
+        },
+        "meaning": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        }
+      },
+      "required": [
+        "type",
+        "features",
+        "total_locations",
+        "total_geographic_observations",
+        "display_features",
+        "grid_degrees",
+        "source_counts",
+        "complete",
+        "meaning",
+        "scope"
+      ],
+      "additionalProperties": true
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "population": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "country",
+        "latitude",
+        "longitude",
+        "population"
+      ],
+      "additionalProperties": true
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ipglobe_version": {
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "total_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_geographic_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count_unit": {
+          "enum": [
+            "range observations",
+            "matched range segments"
+          ]
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "meaning": {
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/place"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/searchSource"
+          }
+        },
+        "unavailable_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "reason"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "asn_filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asnFilter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "map": {
+          "$ref": "#/$defs/map"
+        }
+      },
+      "required": [
+        "schema_version",
+        "ipglobe_version",
+        "query",
+        "scope",
+        "total_observations",
+        "total_geographic_observations",
+        "count_unit",
+        "returned",
+        "truncated",
+        "meaning",
+        "results",
+        "place",
+        "sources",
+        "unavailable_sources",
+        "asn_filter"
+      ],
+      "additionalProperties": true
+    },
+    "sourceStatus": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "geographic",
+            "network",
+            "country",
+            "places"
+          ]
+        },
+        "license": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "missing",
+            "disabled",
+            "blocked"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_checked": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstream": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "license",
+        "enabled",
+        "status",
+        "reason",
+        "version",
+        "records",
+        "locations",
+        "last_checked",
+        "last_error",
+        "upstream",
+        "homepage",
+        "attribution"
+      ],
+      "additionalProperties": true
+    },
+    "sourceList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceStatus"
+      }
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ipglobe_version": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "sources": {
+          "$ref": "#/$defs/sourceList"
+        },
+        "asn_filter_policy": {
+          "type": "string"
+        },
+        "map_radius_max_km": {
+          "const": 2000
+        },
+        "basemap_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "ipglobe_version",
+        "version",
+        "offline",
+        "sources",
+        "asn_filter_policy",
+        "map_radius_max_km",
+        "basemap_url"
+      ],
+      "additionalProperties": true
+    },
+    "places": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ipglobe_version": {
+          "type": "string"
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/place"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "ipglobe_version",
+        "places"
+      ],
+      "additionalProperties": true
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ipglobe_version": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_query",
+                "validation_error",
+                "query_busy",
+                "snapshot_unavailable",
+                "host_not_allowed",
+                "cross_origin_forbidden",
+                "not_found",
+                "method_not_allowed",
+                "http_error",
+                "internal_error"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "fields"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "ipglobe_version",
+        "detail",
+        "error"
+      ],
+      "additionalProperties": true
+    },
+    "geojsonExport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ipglobe_version": {
+          "type": "string"
+        },
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "ipglobe_version": {
+              "type": "string"
+            },
+            "query": {
+              "$ref": "#/$defs/query"
+            },
+            "scope": {
+              "$ref": "#/$defs/scope"
+            },
+            "total_observations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_geographic_observations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "count_unit": {
+              "enum": [
+                "range observations",
+                "matched range segments"
+              ]
+            },
+            "returned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "meaning": {
+              "type": "string"
+            },
+            "place": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/place"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/searchSource"
+              }
+            },
+            "unavailable_sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "asn_filter": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/asnFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "map": {
+              "$ref": "#/$defs/map"
+            }
+          },
+          "required": [
+            "schema_version",
+            "ipglobe_version",
+            "query",
+            "scope",
+            "total_observations",
+            "total_geographic_observations",
+            "count_unit",
+            "returned",
+            "truncated",
+            "meaning",
+            "place",
+            "sources",
+            "unavailable_sources",
+            "asn_filter"
+          ],
+          "additionalProperties": true
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "Feature"
+              },
+              "geometry": {
+                "$ref": "#/$defs/geometry"
+              },
+              "properties": {
+                "$ref": "#/$defs/row"
+              }
+            },
+            "required": [
+              "type",
+              "geometry",
+              "properties"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "ipglobe_version",
+        "type",
+        "metadata",
+        "features"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

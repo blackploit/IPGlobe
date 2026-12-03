@@ -14,6 +14,7 @@ from rich.console import Console
 from rich.table import Table
 
 from . import __version__
+from .contract import CSV_FIELDS, metadata
 from .manager import Manager, default_data_dir
 from .models import IPGlobeError
 from .progress import Reporter
@@ -157,6 +158,7 @@ def render_results(result, format, reporter):
             json.dumps(
                 {
                     "type": "FeatureCollection",
+                    **metadata(),
                     "metadata": {k: v for k, v in result.items() if k != "results"},
                     "features": features,
                 },
@@ -165,35 +167,7 @@ def render_results(result, format, reporter):
         )
     elif format == "csv":
         writer = csv.writer(sys.stdout)
-        fields = [
-            "source",
-            "source_version",
-            "snapshot",
-            "family",
-            "start_ip",
-            "end_ip",
-            "distance_km",
-            "country",
-            "region",
-            "city",
-            "latitude",
-            "longitude",
-            "accuracy_radius_km",
-            "provider_accuracy",
-            "asn",
-            "organization",
-            "native_asn",
-            "native_organization",
-            "asn_basis",
-            "geographic_start_ip",
-            "geographic_end_ip",
-            "geographic_observation_id",
-            "asn_matches",
-            "asn_organizations",
-            "license",
-            "attribution",
-            "start_ip_context",
-        ]
+        fields = CSV_FIELDS
         writer.writerow(fields)
         for row in rows:
             writer.writerow(

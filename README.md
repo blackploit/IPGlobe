@@ -8,9 +8,11 @@ IPGlobe is a local-first CLI and interactive map for finding published IP range 
 
 ![IPGlobe command-line interface and available commands](docs/images/ipglobe-cli.png)
 
-Version **0.4.0** makes the map counters, source counts and result table follow the visible area, while retaining the shared CLI engine and exact ASN range filtering. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
+Version **1.0.0** provides a stable [CLI/API/JSON contract](docs/contract-v1.md), a compact byte-bounded ASN cache, and visible-area map results on the shared search engine. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
 
 ## Install
+
+Download the wheel or source package from the [1.0.0 release](https://github.com/blackploit/IPGlobe/releases/tag/v1.0.0), verify `SHA256SUMS`, and install the wheel with `python -m pip install ./ipglobe-1.0.0-py3-none-any.whl`. The release also includes the JSON schema and a commit/build receipt. Dataset downloads remain separate from the package. See [release notes](CHANGELOG.md) and the [stable contract](docs/contract-v1.md).
 
 Python 3.11 or later is required. Linux is verified; other platforms are not yet qualified.
 
@@ -64,7 +66,7 @@ The map stays north-up without tilt so its geographic viewport matches the visib
 
 Street cartography comes from OpenFreeMap / OpenMapTiles / OpenStreetMap and needs a connection. `--offline map` uses bundled Natural Earth country geometry and Noto Sans glyphs, with no remote browser resources. Place lookup and IP queries stay local in both modes. Detailed cartography falls back to the local basemap if its resources fail. Provider license notices remain available in both modes.
 
-The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Supply `west`, `south`, `east` and `north` together to intersect the radius with a viewport; omitting all four returns the complete radius. Bounds are inclusive; `west > east` crosses the antimeridian. Geographic filters are repeated `source` parameters; ASN dataset filters are repeated `asn_source` parameters and require `asn`. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
+The version-one schema is bundled in the wheel and served at `/api/schema`; the documented error envelope has stable machine codes. The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Supply `west`, `south`, `east` and `north` together to intersect the radius with a viewport; omitting all four returns the complete radius. Bounds are inclusive; `west > east` crosses the antimeridian. Geographic filters are repeated `source` parameters; ASN dataset filters are repeated `asn_source` parameters and require `asn`. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
 
 The CLI can reproduce the same viewport intersection:
 
@@ -121,7 +123,7 @@ ipglobe near "London, GB" --radius 25km --format cidr > ranges.txt 2> notices.tx
 
 The default limit is 100 **range observations** (or **matched range segments** with `--asn`), with the total and truncation flag reported. A result is an interval attributed to a location, not an individual device. Multiple sources, and sometimes one provider, have overlapping ranges. Counts are not unique addresses, hosts or people. CIDR export decomposes returned intervals without enumeration; exact duplicate CIDRs are removed, but overlapping blocks can remain. Preserve the notices and prefer JSON/CSV when distributing results with provenance.
 
-JSON includes version, content fingerprint, coordinates, distance, raw provider accuracy, license, attribution and unavailable-source warnings. Distances use a spherical Earth (mean radius 6371.0088 km) and refer to reported city coordinates. Searches handle the antimeridian and poles. Unknown accuracy radii remain null; provider ratings are not converted into confidence percentages. Missing-city records are excluded from the spatial index. Valid coordinates such as `0,0` are not automatically rejected.
+Search JSON declares `schema_version: 1` and `ipglobe_version`. It includes source version, content fingerprint, coordinates, distance, raw provider accuracy, license, attribution and unavailable-source warnings. Distances use a spherical Earth (mean radius 6371.0088 km) and refer to reported city coordinates. Searches handle the antimeridian and poles. Unknown accuracy radii remain null; provider ratings are not converted into confidence percentages. Missing-city records are excluded from the spatial index. Valid coordinates such as `0,0` are not automatically rejected.
 
 `start_ip_context` contains network/country enrichment **for the first returned address only**. It never supplies whole-range ASN attribution. Without `--asn`, the displayed `asn` and `organization` come from the geographic provider. No scans, probes or requests to returned IPs are performed.
 
@@ -143,7 +145,7 @@ Filtered JSON/CSV/GeoJSON retain `geographic_start_ip`, `geographic_end_ip`, `ge
 
 `total_observations` and complete map weights count the resulting **matched range segments**; `total_geographic_observations` counts the original geographic records that supplied them. `count_unit` makes that distinction explicit. Neither count measures unique addresses or independent confirmations. The table limit never limits map totals.
 
-ASN interval selections are cached in bounded process memory, keyed by the selected snapshot fingerprints and source metadata. Updates and source disabling change the selection. Older snapshots are scanned once per uncached ASN; new ASN imports include an ASN lookup index.
+ASN interval selections use immutable packed indexes with a **64 MiB retained-index budget** and at most four LRU entries, keyed by selected snapshot fingerprints and source metadata. Large selections such as AS13335 fit without retaining a Python object per range. Concurrent misses are built one at a time; entries exceeding the byte budget are served without being retained. This budget covers accounted index buffers/tables and metadata, not total process RSS, SQLite or per-query working memory. Updates and source disabling change the selection. Older snapshots are scanned once per uncached ASN; new ASN imports include an ASN lookup index.
 
 ## Updates and recovery
 

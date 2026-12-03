@@ -7,6 +7,7 @@ import socket
 from contextlib import closing
 
 from .asn import address
+from .contract import metadata
 from .models import IPGlobeError
 from .storage import normalize, readonly
 from .viewport import bounds_value, intersect_boxes
@@ -124,6 +125,7 @@ def _observation(source, state, row, location, distance, start=None, end=None, s
         "asn_basis": "range intersection" if selection is not None else "geographic provider",
         "asn_matches": matches,
         "asn_organizations": organizations,
+        "start_ip_context": [],
         "license": source.license,
         "attribution": source.attribution,
     }
@@ -228,6 +230,7 @@ def search(
     if viewport is not None:
         meaning += " Results are restricted to reported source coordinates inside the viewport and the search radius."
     return {
+        **metadata(),
         "query": {
             "latitude": latitude,
             "longitude": longitude,

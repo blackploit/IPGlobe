@@ -9,11 +9,14 @@ from typing import Annotated, Literal
 
 import uvicorn
 from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__
+from .contract import error_body, load_schema, metadata
 from .models import IPGlobeError
 from .service import SearchService
 
@@ -28,34 +31,68 @@ def create_app(manager, offline=False):
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"])
     service = SearchService(manager)
     query_lock = threading.Lock()
 
-    @app.middleware("http")
-    async def local_requests(request: Request, call_next):
-        origin = request.headers.get("origin")
-        if origin and origin != str(request.base_url).rstrip("/"):
-            return JSONResponse(
-                {"detail": "Cross-origin requests are not accepted by this local app."}, status_code=403
-            )
-        response = await call_next(request)
+    def failure(status_code, code, message, fields=(), headers=None):
+        return JSONResponse(error_body(code, message, fields), status_code=status_code, headers=headers)
+
+    def response_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-cache"
         return response
 
+    @app.middleware("http")
+    async def local_requests(request: Request, call_next):
+        try:
+            hostname = request.url.hostname
+        except ValueError:
+            hostname = None
+        if hostname not in {"127.0.0.1", "localhost", "::1", "testserver"}:
+            return response_headers(
+                failure(400, "host_not_allowed", "This local app does not accept that hostname.")
+            )
+        origin = request.headers.get("origin")
+        if origin and origin != str(request.base_url).rstrip("/"):
+            return response_headers(
+                failure(
+                    403, "cross_origin_forbidden", "Cross-origin requests are not accepted by this local app."
+                )
+            )
+        response = await call_next(request)
+        return response_headers(response)
+
     @app.exception_handler(IPGlobeError)
     async def query_error(request, exc):
-        return JSONResponse({"detail": str(exc)}, status_code=400)
+        return failure(400, "invalid_query", str(exc))
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, exc):
+        fields = [".".join(map(str, item["loc"])) for item in exc.errors()]
+        return failure(422, "validation_error", "Invalid request parameters.", fields)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request, exc):
+        code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
+        return failure(exc.status_code, code, str(exc.detail), headers=exc.headers)
+
+    @app.exception_handler(Exception)
+    async def internal_error(request, exc):
+        return response_headers(
+            failure(
+                500,
+                "internal_error",
+                "The local query failed. Inspect the server log and run 'ipglobe doctor'.",
+            )
+        )
 
     @app.exception_handler(sqlite3.Error)
     async def database_error(request, exc):
-        return JSONResponse(
-            {
-                "detail": "A local snapshot is unreadable. Run 'ipglobe doctor' and update the affected source."
-            },
-            status_code=503,
+        return failure(
+            503,
+            "snapshot_unavailable",
+            "A local snapshot is unreadable. Run 'ipglobe doctor' and update the affected source.",
         )
 
     @app.get("/api/status")
@@ -65,6 +102,7 @@ def create_app(manager, offline=False):
             source["native_asn"] = source["id"] == "ipgeo-community"
             source["asn_dataset"] = source["kind"] == "network"
         return {
+            **metadata(),
             "version": __version__,
             "offline": offline,
             "sources": sources,
@@ -73,9 +111,13 @@ def create_app(manager, offline=False):
             "basemap_url": None if offline else "https://tiles.openfreemap.org/styles/dark",
         }
 
+    @app.get("/api/schema", include_in_schema=False)
+    def schema():
+        return JSONResponse(load_schema())
+
     @app.get("/api/places")
     def places(q: Annotated[str, Query(min_length=2, max_length=150)]):
-        return {"places": service.places(q)}
+        return {**metadata(), "places": service.places(q)}
 
     @app.get("/api/search")
     def near(
@@ -99,9 +141,10 @@ def create_app(manager, offline=False):
                 raise IPGlobeError("Supply all four viewport bounds: west, south, east and north.")
             bounds = coordinates
         if not query_lock.acquire(blocking=False):
-            return JSONResponse(
-                {"detail": "A query is still running. Please retry in a moment."},
-                status_code=429,
+            return failure(
+                429,
+                "query_busy",
+                "A query is still running. Please retry in a moment.",
                 headers={"Retry-After": "1"},
             )
         try:
@@ -121,6 +164,53 @@ def create_app(manager, offline=False):
             query_lock.release()
 
     app.mount("/", StaticFiles(directory=WEB_ROOT, html=True), name="map")
+
+    def openapi():
+        if app.openapi_schema:
+            return app.openapi_schema
+        document = get_openapi(title=app.title, version=app.version, routes=app.routes)
+
+        def references(value):
+            if isinstance(value, dict):
+                return {
+                    key: (
+                        item.replace("#/$defs/", "#/components/schemas/IPGlobeV1_")
+                        if key == "$ref"
+                        else references(item)
+                    )
+                    for key, item in value.items()
+                }
+            if isinstance(value, list):
+                return [references(item) for item in value]
+            return value
+
+        components = document.setdefault("components", {}).setdefault("schemas", {})
+        components.update(
+            {"IPGlobeV1_" + key: references(value) for key, value in load_schema()["$defs"].items()}
+        )
+        for path, success in {
+            "/api/search": "search",
+            "/api/status": "status",
+            "/api/places": "places",
+        }.items():
+            responses = document["paths"][path]["get"]["responses"]
+            responses["200"] = {
+                "description": "IPGlobe contract v1",
+                "content": {
+                    "application/json": {"schema": {"$ref": "#/components/schemas/IPGlobeV1_" + success}}
+                },
+            }
+            for status in (400, 403, 404, 405, 422, 429, 500, 503):
+                responses[str(status)] = {
+                    "description": "IPGlobe error contract v1",
+                    "content": {
+                        "application/json": {"schema": {"$ref": "#/components/schemas/IPGlobeV1_error"}}
+                    },
+                }
+        app.openapi_schema = document
+        return document
+
+    app.openapi = openapi
     return app
 
 

@@ -1,0 +1,4 @@
+include CHANGELOG.md requirements-build.txt
+recursive-include docs *.md *.json *.png
+recursive-include scripts *.py *.cjs
+recursive-include src/ipglobe/schemas *.json

@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ipglobe"
-version = "0.4.0"
+version = "1.0.0"
 description = "Explore IP address ranges by geographic location"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,7 +14,7 @@ authors = [{name = "blackploit"}]
 dependencies = ["rich>=13.9,<15", "fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.9,<1", "build>=1,<2", "httpx>=0.27,<1"]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "build>=1,<2", "httpx>=0.27,<1", "jsonschema>=4.23,<5"]
 
 [project.scripts]
 ipglobe = "ipglobe.cli:main"
@@ -27,7 +27,7 @@ Issues = "https://github.com/blackploit/IPGlobe/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ipglobe = ["web/**/*", "web/*"]
+ipglobe = ["web/**/*", "web/*", "schemas/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
