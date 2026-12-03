@@ -16,6 +16,18 @@ def main():
     if metadata["version"] != expected:
         raise SystemExit("The installed MapLibre version differs from the pinned version. Run npm ci.")
     TARGET.mkdir(parents=True, exist_ok=True)
+    notices = []
+    for package in sorted(PACKAGE.parent.glob("*")) + sorted(PACKAGE.parent.glob("@*/*")):
+        if not (package / "package.json").is_file():
+            continue
+        info = json.loads((package / "package.json").read_text())
+        notices.append(
+            f"\n{info['name']} {info['version']} — {info.get('license', 'See upstream package')}\n"
+        )
+        for license_file in sorted(package.glob("*")):
+            if license_file.is_file() and license_file.name.lower().startswith(("license", "copying")):
+                notices.append(license_file.read_text(errors="replace"))
+    (TARGET / "THIRD-PARTY-NOTICES.txt").write_text("\n".join(notices))
     receipts = {}
     for source, name in [
         ("dist/maplibre-gl.mjs", "maplibre-gl.mjs"),

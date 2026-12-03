@@ -72,3 +72,31 @@ def test_network_enrichment_does_not_assign_whole_range_ownership(snapshot):
     assert row["asn"] is None
     assert row["start_ip_context"][0]["asn"] == 123
     assert row["start_ip_context"][0]["end_ip"] == "8.0.0.127"
+
+
+def test_family_filter_does_not_scan_global_ranges_for_each_location(snapshot, monkeypatch):
+    from ipglobe import query
+
+    outside = [
+        f"8.0.{i // 256}.{i % 256},8.0.{i // 256}.{i % 256},SA,CL,RM,Outside,0,10\n" for i in range(10000)
+    ]
+    inside = [f"8.255.0.{i},8.255.0.{i},SA,CL,RM,Near{i},{i * 0.001},0\n" for i in range(100)]
+    source = snapshot("".join(outside + inside))
+    original = query.readonly
+    steps = 0
+
+    def bounded_connection(path):
+        connection = original(path)
+
+        def budget():
+            nonlocal steps
+            steps += 1000
+            return steps > 200000
+
+        connection.set_progress_handler(budget, 1000)
+        return connection
+
+    monkeypatch.setattr(query, "readonly", bounded_connection)
+    result = search([source], 0, 0, 25, family="ipv4", limit=100)
+    assert result["total_observations"] == 100
+    assert result["returned"] == 100

@@ -14,7 +14,7 @@ export let map = null;
 export const state = {lat: -33.4489, lon: -70.6693, radius: 25, family: 'both', asn: null,
   sources: new Set(), label: 'Santiago, Chile', result: null, status: null, mode: 'offline'};
 let marker, popup, queryTimer, placesTimer, queryController, placesController;
-let queryVersion = 0, styleReady = false, detailedStyle = null, detailedErrors = 0;
+let queryVersion = 0, detailedStyle = null, detailedErrors = 0;
 let candidates = [], activeCandidate = -1;
 
 function element(tag, text, className) {
@@ -167,7 +167,6 @@ function offlineStyle() {
 const countExpression = ['case', ['>=', ['get', 'observations'], 1000000], ['concat', ['number-format', ['/', ['get', 'observations'], 1000000], {'max-fraction-digits': 1}], 'M'], ['>=', ['get', 'observations'], 1000], ['concat', ['number-format', ['/', ['get', 'observations'], 1000], {'max-fraction-digits': 1}], 'k'], ['to-string', ['get', 'observations']]];
 
 function addMapLayers() {
-  styleReady = true;
   if (map.getSource('observations')) return;
   map.addSource('search-area', {type: 'geojson', data: circleGeometry(state.lat, state.lon, state.radius)});
   map.addLayer({id: 'radius-fill', type: 'fill', source: 'search-area', paint: {'fill-color': '#59dcc9', 'fill-opacity': .055}});
@@ -210,6 +209,12 @@ function clearResults() {
   $('results-caption').textContent = 'Updating';
 }
 
+function invalidateInput(message) {
+  queryVersion++; queryController?.abort(); clearTimeout(queryTimer);
+  clearResults(); setStatus(message, 'error');
+  $('empty-state').textContent = message; $('results-caption').textContent = 'Check the search controls';
+}
+
 function scheduleQuery(delay = 250) {
   queryVersion++; queryController?.abort(); clearTimeout(queryTimer);
   clearResults(); updateCircle();
@@ -225,7 +230,7 @@ function scheduleQuery(delay = 250) {
 }
 
 async function runQuery(version) {
-  if (!map || !styleReady || version !== queryVersion) return;
+  if (!map || version !== queryVersion) return;
   queryController = new AbortController();
   const signal = queryController.signal;
   const params = new URLSearchParams({lat: state.lat, lon: state.lon, radius_km: state.radius, family: state.family, limit: '200'});
@@ -337,7 +342,7 @@ async function changeBasemap(mode) {
       if (!response.ok) throw new Error('Street basemap is unavailable. The local basemap is still ready.');
       detailedStyle = await response.json();
     }
-    state.mode = mode; detailedErrors = 0; styleReady = false;
+    state.mode = mode; detailedErrors = 0;
     map.setStyle(mode === 'detailed' ? detailedStyle : offlineStyle());
     $('basemap-toggle').textContent = mode === 'detailed' ? 'Local basemap' : 'Street basemap';
     $('basemap-toggle').title = mode === 'detailed' ? 'Switch to bundled offline geography' : 'Load detailed OpenFreeMap cartography';
@@ -357,11 +362,11 @@ function connectEvents() {
   });
   document.addEventListener('click', e => {if (!$('search-form').contains(e.target)) hideSuggestions();});
   $('radius-slider').addEventListener('input', e => {state.radius = Math.max(.1, Math.min(2000, Math.round(.1 * Math.pow(20000, Number(e.target.value) / 100) * 10) / 10)); syncControls(); scheduleQuery(350);});
-  $('radius-input').addEventListener('input', e => {const value = Number(e.target.value); if (!Number.isFinite(value) || value < .1 || value > 2000) {setStatus('Choose a radius from 0.1 to 2,000 km.', 'error'); return;} state.radius = value; syncControls(); scheduleQuery(350);});
+  $('radius-input').addEventListener('input', e => {const value = Number(e.target.value); if (!Number.isFinite(value) || value < .1 || value > 2000) {invalidateInput('Choose a radius from 0.1 to 2,000 km.'); return;} state.radius = value; syncControls(); scheduleQuery(350);});
   for (const input of document.querySelectorAll('input[name=family]')) input.addEventListener('change', () => {state.family = input.value; scheduleQuery();});
   $('asn-input').addEventListener('input', e => {
     const text = e.target.value.trim().replace(/^AS/i, '');
-    if (text && (!/^\d+$/.test(text) || Number(text) < 1 || Number(text) > 4294967295)) {setStatus('Enter an ASN from 1 to 4294967295.', 'error'); return;}
+    if (text && (!/^\d+$/.test(text) || Number(text) < 1 || Number(text) > 4294967295)) {invalidateInput('Enter an ASN from 1 to 4294967295.'); return;}
     state.asn = text ? Number(text) : null; $('clear-asn').hidden = state.asn === null; scheduleQuery(400);
   });
   $('clear-asn').addEventListener('click', () => {state.asn = null; syncControls(); scheduleQuery();});

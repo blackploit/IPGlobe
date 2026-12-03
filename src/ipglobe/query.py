@@ -127,15 +127,15 @@ def search(
                     condition += " AND asn=?"
                     params.append(asn)
                 observations = connection.execute(
-                    f"SELECT count(*) FROM ranges WHERE {condition}", params
+                    f"SELECT count(*) FROM ranges INDEXED BY ranges_location WHERE {condition}", params
                 ).fetchone()[0]
                 total += observations
                 if location_collector is not None and observations:
                     location_collector.add(source.id, loc, distance, observations)
-                if taken >= limit:
+                if not observations or taken >= limit:
                     continue
                 for row in connection.execute(
-                    f"SELECT * FROM ranges WHERE {condition} ORDER BY family,start,end LIMIT ?",
+                    f"SELECT * FROM ranges INDEXED BY ranges_location WHERE {condition} ORDER BY family,start,end LIMIT ?",
                     [*params, limit - taken],
                 ):
                     af = socket.AF_INET if row["family"] == 4 else socket.AF_INET6
