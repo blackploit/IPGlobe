@@ -164,9 +164,15 @@ ruff format --check .
 pytest -q
 python -m build
 
+# Release artifacts (commit inputs first):
+python -m pip install -r requirements-build.txt
+python scripts/build_release.py --tag v1.0.0 --output dist/release
+python scripts/validate_release_package.py dist/release
+
 # Full real-data qualification:
 ipglobe sources update
 python scripts/validate_real_data.py
+python scripts/validate_asn_cache.py
 
 # With a running local map:
 python scripts/validate_map_data.py --url http://127.0.0.1:8765
@@ -176,7 +182,7 @@ python scripts/validate_viewport_data.py --url http://127.0.0.1:8765
 
 Browser assets are pinned in `frontend/package-lock.json` and bundled in the Python wheel with their license notices. To reproduce them, use Node.js 22+, run `npm ci --ignore-scripts` and `npm run vendor` inside `frontend/`. CI verifies that this produces the committed assets. The Playwright CLI check in `scripts/validate_map_browser.cjs` exercises real map interactions against a running server; run it with `playwright-cli --session ipglobe run-code --filename scripts/validate_map_browser.cjs` after opening the app in that session. The additional `scripts/validate_viewport_browser.cjs` check exercises real wheel zoom, dragging, cluster expansion, stale-response protection, visible exports, camera restoration and responsive viewport changes. Browser captures are stored under ignored `output/playwright/`.
 
-Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places, structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
+Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places, structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts and the [1.0 qualification report](docs/validation/release-1.0.0.md) are in `docs/validation/`. Release archives normalize timestamps, ordering and ownership using the Git commit timestamp; `RELEASE.json` records the commit and pinned build tools. The release workflow runs CI, checks an isolated installation, uploads to a draft, verifies downloaded hashes and then publishes. Dataset archives and databases are excluded.
 
 ## Attribution and license
 
