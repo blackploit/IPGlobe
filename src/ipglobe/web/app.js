@@ -285,13 +285,16 @@ function scheduleQuery(delay = 250, viewportOnly = false) {
     return;
   }
   setStatus('Updating visible results', 'loading');
-  if (!mapReady || map.isMoving()) return;
+  if (!mapReady) return;
   const version = queryVersion;
   queryTimer = setTimeout(() => runQuery(version), delay);
 }
 
 async function runQuery(version) {
   if (!map || version !== queryVersion) return;
+  // Resize can emit moveend before camera handlers clear their moving flags.
+  // Keep the scheduled update instead of waiting for another moveend event.
+  if (map.isMoving()) {queryTimer = setTimeout(() => runQuery(version), 100); return;}
   queryController = new AbortController();
   const signal = queryController.signal;
   const params = new URLSearchParams({lat: state.lat, lon: state.lon, radius_km: state.radius, family: state.family, limit: '200'});
