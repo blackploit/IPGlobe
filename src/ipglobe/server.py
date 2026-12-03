@@ -87,7 +87,17 @@ def create_app(manager, offline=False):
         asn: Annotated[int | None, Query(ge=1, le=4294967295)] = None,
         asn_source: Annotated[list[str] | None, Query(max_length=20)] = None,
         limit: Annotated[int, Query(ge=1, le=1000)] = 200,
+        west: Annotated[float | None, Query(ge=-180, le=180, allow_inf_nan=False)] = None,
+        south: Annotated[float | None, Query(ge=-90, le=90, allow_inf_nan=False)] = None,
+        east: Annotated[float | None, Query(ge=-180, le=180, allow_inf_nan=False)] = None,
+        north: Annotated[float | None, Query(ge=-90, le=90, allow_inf_nan=False)] = None,
     ):
+        coordinates = (west, south, east, north)
+        bounds = None
+        if any(value is not None for value in coordinates):
+            if any(value is None for value in coordinates):
+                raise IPGlobeError("Supply all four viewport bounds: west, south, east and north.")
+            bounds = coordinates
         if not query_lock.acquire(blocking=False):
             return JSONResponse(
                 {"detail": "A query is still running. Please retry in a moment."},
@@ -105,6 +115,7 @@ def create_app(manager, offline=False):
                 source,
                 include_map=True,
                 asn_sources=asn_source,
+                bounds=bounds,
             )
         finally:
             query_lock.release()

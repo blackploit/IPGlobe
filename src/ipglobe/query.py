@@ -9,6 +9,7 @@ from contextlib import closing
 from .asn import address
 from .models import IPGlobeError
 from .storage import normalize, readonly
+from .viewport import bounds_value, intersect_boxes
 
 EARTH_KM = 6371.0088
 
@@ -138,7 +139,9 @@ def search(
     asn=None,
     location_collector=None,
     asn_selection=None,
+    bounds=None,
 ):
+    viewport = bounds_value(bounds)
     if not all(math.isfinite(n) for n in (latitude, longitude, radius)):
         raise IPGlobeError("Coordinates and radius must be finite numbers.")
     if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
@@ -152,7 +155,7 @@ def search(
     if asn is not None and (asn_selection is None or asn_selection.asn != asn):
         raise IPGlobeError("ASN filtering requires matching downloaded ASN datasets.")
     results, total, total_geographic = [], 0, 0
-    boxes = bounding_boxes(latitude, longitude, radius)
+    boxes = intersect_boxes(bounding_boxes(latitude, longitude, radius), viewport)
     for source, path, state in snapshots:
         if asn_selection is not None and not asn_selection.size:
             continue
@@ -167,6 +170,8 @@ def search(
                 """,
                     (max_lon, min_lon, max_lat, min_lat),
                 ):
+                    if viewport is not None and not viewport.contains(loc["longitude"], loc["latitude"]):
+                        continue
                     distance = distance_km(latitude, longitude, loc["latitude"], loc["longitude"])
                     if distance <= radius + 1e-9:
                         locations[loc["id"]] = (distance, dict(loc))
@@ -220,6 +225,8 @@ def search(
     meaning = "Distance to the source's reported city coordinates; not verified device locations or live hosts. Geographic observations may overlap and share upstream data."
     if asn_selection is not None:
         meaning += " Returned segments are clipped to geographic and matching ASN range boundaries. Any selected ASN dataset can supply a match; providers may disagree."
+    if viewport is not None:
+        meaning += " Results are restricted to reported source coordinates inside the viewport and the search radius."
     return {
         "query": {
             "latitude": latitude,
@@ -227,6 +234,12 @@ def search(
             "radius_km": radius,
             "family": family,
             "asn": asn,
+            **({"bounds": viewport.as_dict()} if viewport is not None else {}),
+        },
+        "scope": {
+            "kind": "viewport" if viewport is not None else "radius",
+            "bounds": viewport.as_dict() if viewport is not None else None,
+            "within_search_radius": True,
         },
         "total_observations": total,
         "total_geographic_observations": total_geographic,

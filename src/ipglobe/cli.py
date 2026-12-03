@@ -18,6 +18,19 @@ from .manager import Manager, default_data_dir
 from .models import IPGlobeError
 from .progress import Reporter
 from .service import SearchService
+from .viewport import Bounds
+
+
+def viewport_bounds(value):
+    try:
+        coordinates = tuple(float(part) for part in value.split(","))
+        if len(coordinates) != 4:
+            raise ValueError
+        return Bounds(*coordinates)
+    except (ValueError, IPGlobeError) as exc:
+        raise argparse.ArgumentTypeError(
+            "Use valid viewport bounds: west,south,east,north (west > east crosses the dateline)."
+        ) from exc
 
 
 def radius_km(value):
@@ -56,6 +69,11 @@ def parser():
         "--radius", type=radius_km, default=25.0, help="Search radius: 25km (default), 500m, 10mi."
     )
     near.add_argument("--family", choices=("ipv4", "ipv6", "both"), default="both")
+    near.add_argument(
+        "--bounds",
+        type=viewport_bounds,
+        help="Restrict the radius search to a viewport: --bounds=west,south,east,north.",
+    )
     near.add_argument("--source", action="append", help="Geographic source ID; repeat to select several.")
     near.add_argument(
         "--asn",
@@ -304,6 +322,7 @@ def run(args, reporter):
         args.source,
         place,
         asn_sources=args.asn_source,
+        bounds=args.bounds,
     )
     render_results(result, args.format, reporter)
     return 0

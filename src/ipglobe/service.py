@@ -4,6 +4,7 @@ from .asn import select_asn
 from .mapdata import LocationCollector
 from .models import IPGlobeError
 from .query import enrich, place_candidates, resolve_place, search
+from .viewport import bounds_value
 
 
 class SearchService:
@@ -38,7 +39,9 @@ class SearchService:
         place=None,
         include_map=False,
         asn_sources=None,
+        bounds=None,
     ):
+        bounds = bounds_value(bounds)
         if sources is not None:
             if not sources:
                 raise IPGlobeError("Select at least one geographic source.")
@@ -93,6 +96,7 @@ class SearchService:
             asn,
             location_collector=collector,
             asn_selection=selection,
+            bounds=bounds,
         )
         result["query"]["asn_sources"] = (
             [source["source"] for source in selection.sources] if selection else None
@@ -128,4 +132,5 @@ class SearchService:
         ]
         if collector:
             result["map"] = collector.geojson()
+            result["map"]["scope"] = result["scope"]
         return result
