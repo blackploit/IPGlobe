@@ -11,7 +11,7 @@ const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFrac
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = window.matchMedia('(max-width: 900px)');
 export let map = null;
-export const state = {lat: -33.4489, lon: -70.6693, radius: 25, family: 'both', asn: null,
+export const state = {lat: -33.4489, lon: -70.6693, radius: 25, family: 'both', asn: null, asnSource: '',
   sources: new Set(), label: 'Santiago, Chile', result: null, status: null, mode: 'offline'};
 let marker, popup, queryTimer, placesTimer, queryController, placesController;
 let queryVersion = 0, detailedStyle = null, detailedErrors = 0;
@@ -71,6 +71,8 @@ function syncControls() {
   for (const input of document.querySelectorAll('input[name=family]')) input.checked = input.value === state.family;
   $('asn-input').value = state.asn || '';
   $('clear-asn').hidden = state.asn === null;
+  $('asn-source').value = state.asnSource;
+  $('asn-source').disabled = state.asn === null || !state.status?.sources.some(s => s.asn_dataset && s.status === 'ready' && s.enabled);
   for (const input of document.querySelectorAll('[data-source]')) input.checked = state.sources.has(input.dataset.source);
 }
 
@@ -78,6 +80,7 @@ function updateHash() {
   const params = new URLSearchParams({lat: state.lat.toFixed(6), lon: state.lon.toFixed(6), radius: String(state.radius), family: state.family, place: state.label});
   for (const source of state.sources) params.append('source', source);
   if (state.asn) params.set('asn', state.asn);
+  if (state.asn && state.asnSource) params.set('asn_source', state.asnSource);
   history.replaceState(null, '', `#${params}`);
 }
 
@@ -94,6 +97,8 @@ function restoreHash() {
   if (['both', 'ipv4', 'ipv6'].includes(params.get('family'))) state.family = params.get('family');
   const asn = Number(params.get('asn'));
   if (Number.isInteger(asn) && asn >= 1 && asn <= 4294967295) state.asn = asn;
+  const asnSource = params.get('asn_source');
+  if (state.status.sources.some(s => s.id === asnSource && s.asn_dataset && s.status === 'ready' && s.enabled)) state.asnSource = asnSource;
   const available = state.status.sources.filter(s => s.kind === 'geographic' && s.status === 'ready' && s.enabled).map(s => s.id);
   const requested = params.getAll('source');
   state.sources = new Set(requested.length ? available.filter(id => requested.includes(id)) : available);
@@ -102,6 +107,12 @@ function restoreHash() {
 }
 
 function renderSources() {
+  const datasets = state.status.sources.filter(s => s.asn_dataset && s.status === 'ready' && s.enabled);
+  for (const source of datasets) {
+    const option = element('option', source.name); option.value = source.id; $('asn-source').append(option);
+  }
+  if (!datasets.length) $('asn-note').textContent = "No ASN datasets are ready. Run 'ipglobe sources update' to enable exact range filtering.";
+  syncControls();
   const container = $('source-options'); container.replaceChildren();
   for (const source of state.status.sources.filter(s => s.kind === 'geographic' && !s.reason)) {
     const label = element('label', undefined, 'source-option');
@@ -189,10 +200,19 @@ function popupAt(coordinates, properties, row) {
   const content = element('div');
   content.append(element('strong', properties.city || 'Network observations', 'popup-heading'));
   if (row) content.append(element('p', `${row.start_ip} – ${row.end_ip}`, 'popup-detail'));
-  const count = element('p', undefined, 'popup-detail'); count.append(element('strong', number.format(properties.observations || 1)), document.createTextNode(' range observations')); content.append(count);
+  const count = element('p', undefined, 'popup-detail'); count.append(element('strong', number.format(properties.observations || 1)), document.createTextNode(` ${state.result?.count_unit || 'range observations'}`)); content.append(count);
   content.append(element('p', `${SHORT_NAMES[properties.source] || properties.source} · ${properties.country || 'Multiple countries'}`, 'popup-detail'));
   if (properties.locations > 1) content.append(element('p', `${number.format(properties.locations)} source locations grouped for display`, 'popup-detail'));
-  if (row?.asn) content.append(element('p', `Native ASN: AS${row.asn}`, 'popup-detail'));
+  if (row?.asn) content.append(element('p', `AS${row.asn} · ${row.asn_basis}`, 'popup-detail'));
+  if (row?.asn_matches?.length) {
+    content.append(element('p', `Supported by: ${[...new Set(row.asn_matches.map(s => s.name))].join(', ')}`, 'popup-detail'));
+    if (row.native_asn) content.append(element('p', `Geographic provider's native ASN: AS${row.native_asn}`, 'popup-detail'));
+    const details = element('details', undefined, 'popup-evidence');
+    details.append(element('summary', 'Range boundaries & provenance'));
+    details.append(element('p', `Geographic range: ${row.geographic_start_ip} – ${row.geographic_end_ip}`, 'popup-detail'));
+    for (const match of row.asn_matches) details.append(element('p', `${match.name} · ${match.version} · AS${match.asn}\n${match.start_ip} – ${match.end_ip}\n${match.license} · Snapshot ${match.snapshot.slice(0, 12)}`, 'popup-detail'));
+    content.append(details);
+  }
   content.append(element('p', 'Approximate provider coordinates', 'popup-detail'));
   const button = element('button', 'Explore this area', 'popup-button');
   button.addEventListener('click', () => { selectCenter(coordinates[1], coordinates[0], properties.city || 'Selected area', true); state.radius = Math.max(.1, Math.round(state.radius * 5) / 10); syncControls(); updateCircle(); fitSearch(); scheduleQuery(); });
@@ -205,6 +225,8 @@ function clearResults() {
   map?.getSource('observations')?.setData(EMPTY);
   map?.getSource('selected-range')?.setData(EMPTY);
   $('observation-count').textContent = '—'; $('location-count').textContent = '—'; $('result-count').textContent = '0';
+  $('count-unit').textContent = state.asn ? 'matched range segments' : 'range observations';
+  $('count-note').textContent = state.asn ? 'Ranges are clipped to geographic and ASN boundaries.' : 'Overlapping geographic observations are counted separately.';
   $('export-json').disabled = true; $('copy-command').disabled = true;
   $('range-rows').replaceChildren(); $('ranges-table').hidden = true; $('empty-state').hidden = false;
   for (const source of state.status?.sources || []) {const count = $(`count-${source.id}`); if (count && source.status === 'ready') count.textContent = '—';}
@@ -239,11 +261,18 @@ async function runQuery(version) {
   const params = new URLSearchParams({lat: state.lat, lon: state.lon, radius_km: state.radius, family: state.family, limit: '200'});
   for (const source of state.sources) params.append('source', source);
   if (state.asn) params.set('asn', state.asn);
+  if (state.asn && state.asnSource) params.set('asn_source', state.asnSource);
   try {
     let result;
-    for (let retry = 0; retry < 4; retry++) {
+    const deadline = Date.now() + 30000;
+    for (let retry = 0; ; retry++) {
       try { result = await api(`/api/search?${params}`, signal); break; }
-      catch (error) { if (error.status !== 429 || retry === 3) throw error; await new Promise(resolve => setTimeout(resolve, 600)); if (signal.aborted) return; }
+      catch (error) {
+        if (error.status !== 429 || Date.now() >= deadline) throw error;
+        setStatus('Waiting for the current local query', 'loading');
+        await new Promise(resolve => setTimeout(resolve, Math.min(250 * 2 ** retry, 1000)));
+        if (signal.aborted || version !== queryVersion) return;
+      }
     }
     if (version !== queryVersion || signal.aborted) return;
     state.result = result;
@@ -258,19 +287,22 @@ async function runQuery(version) {
 
 function renderResults(result) {
   $('observation-count').textContent = number.format(result.total_observations);
+  $('count-unit').textContent = result.count_unit;
+  $('count-note').textContent = result.asn_filter ? `${number.format(result.total_geographic_observations)} original geographic observations · ASN agreement adds evidence, not duplicate segments.` : 'Overlapping geographic observations are counted separately.';
   $('location-count').textContent = number.format(result.map.total_locations);
   $('summary-caption').textContent = `${state.radius.toLocaleString('en-US', {maximumFractionDigits: 1})} km radius · ${state.family === 'both' ? 'IPv4 + IPv6' : state.family.toUpperCase()}`;
   $('result-count').textContent = number.format(result.total_observations);
   $('results-caption').textContent = result.truncated ? `First ${result.returned} ranges · Map covers all matches` : `${result.returned} matching ranges`;
   $('export-json').disabled = false; $('copy-command').disabled = false;
   $('empty-state').hidden = result.results.length > 0; $('ranges-table').hidden = !result.results.length;
-  $('empty-state').textContent = state.asn ? 'No native ASN matches. Try ipgeo Community, another ASN, or a wider area.' : 'No observations match this area and these filters.';
+  $('empty-state').textContent = state.asn ? 'No matching ASN intervals in this area. Try another ASN dataset, ASN, or a wider radius.' : 'No observations match this area and these filters.';
   $('range-rows').replaceChildren();
   for (const row of result.results) {
     const tr = element('tr', undefined, 'range-row'); tr.tabIndex = 0;
     tr.append(element('td', `${row.start_ip} – ${row.end_ip}`));
     const provider = element('td'); const badge = element('span', SHORT_NAMES[row.source], 'source-badge'); badge.style.color = COLORS[row.source]; provider.append(badge); tr.append(provider);
     tr.append(element('td', row.city), element('td', `${row.distance_km.toFixed(2)} km`), element('td', row.asn ? `AS${row.asn}` : '—'));
+    tr.lastChild.title = row.asn_matches.length ? `Range intersection · ${[...new Set(row.asn_matches.map(s => s.name))].join(', ')}` : 'Geographic provider’s native ASN';
     const inspect = () => {
       for (const item of document.querySelectorAll('.range-row.selected')) item.classList.remove('selected');
       tr.classList.add('selected');
@@ -372,10 +404,11 @@ function connectEvents() {
   $('asn-input').addEventListener('input', e => {
     const text = e.target.value.trim().replace(/^AS/i, '');
     if (text && (!/^\d+$/.test(text) || Number(text) < 1 || Number(text) > 4294967295)) {invalidateInput('Enter an ASN from 1 to 4294967295.'); return;}
-    state.asn = text ? Number(text) : null; $('clear-asn').hidden = state.asn === null; scheduleQuery(400);
+    state.asn = text ? Number(text) : null; syncControls(); scheduleQuery(400);
   });
+  $('asn-source').addEventListener('change', e => {state.asnSource = e.target.value; scheduleQuery();});
   $('clear-asn').addEventListener('click', () => {state.asn = null; syncControls(); scheduleQuery();});
-  $('reset-filters').addEventListener('click', () => {state.family = 'both'; state.asn = null; state.sources = new Set(state.status.sources.filter(s => s.kind === 'geographic' && s.status === 'ready' && s.enabled).map(s => s.id)); syncControls(); scheduleQuery();});
+  $('reset-filters').addEventListener('click', () => {state.family = 'both'; state.asn = null; state.asnSource = ''; state.sources = new Set(state.status.sources.filter(s => s.kind === 'geographic' && s.status === 'ready' && s.enabled).map(s => s.id)); syncControls(); scheduleQuery();});
   $('fit-search').addEventListener('click', fitSearch);
   $('basemap-toggle').addEventListener('click', () => changeBasemap(state.mode === 'detailed' ? 'offline' : 'detailed'));
   $('licenses-button').addEventListener('click', () => $('licenses-dialog').showModal());
@@ -391,6 +424,7 @@ function connectEvents() {
     let command = `ipglobe${state.status.offline ? ' --offline' : ''} near --lat ${state.lat.toFixed(6)} --lon ${state.lon.toFixed(6)} --radius ${state.radius}km --family ${state.family}`;
     for (const source of state.sources) command += ` --source ${source}`;
     if (state.asn) command += ` --asn ${state.asn}`;
+    if (state.asn && state.asnSource) command += ` --asn-source ${state.asnSource}`;
     command += ' --limit 200 --format json';
     try {await navigator.clipboard.writeText(command); $('copy-feedback').textContent = 'Command copied';}
     catch { $('copy-feedback').textContent = command; }

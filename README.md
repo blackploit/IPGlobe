@@ -4,7 +4,7 @@
 
 IPGlobe is a local-first CLI and interactive map for finding published IP range observations around a city or coordinates. It downloads account-free open datasets, builds spatial indexes and keeps each provider's observations and provenance separate.
 
-Version **0.2.0** adds the interactive map on the same query engine as the CLI. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
+Version **0.3.0** adds exact ASN range filtering across all geographic sources, shared by the CLI and interactive map. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
 
 ## Install
 
@@ -49,8 +49,8 @@ The command prepares enabled sources when needed, serves the bundled interface o
 
 - Search locally by city or `latitude, longitude`. Ambiguous names offer candidates; autocomplete uses the installed GeoNames index.
 - Adjust the radius with the slider or numeric field (0.1–2,000 km in the map), click to choose a center or drag its pin.
-- Filter by geographic source, IPv4/IPv6 and native ASN. ASN filtering retains CLI semantics: only a geographic provider's own ASN field is used. Currently ipgeo Community has that field; DB-IP City and ipapi.is do not. First-address enrichment is never misapplied to entire ranges.
-- Click weighted clusters to zoom, and click a source location or table row for details. Cluster labels count range observations, not devices.
+- Filter by geographic source, IPv4/IPv6 and ASN. The ASN filter intersects every geographic source with the installed ASN datasets. Choose all ready datasets (a match from any one is enough) or a specific dataset to compare attribution. Returned segments respect both geographic and ASN range boundaries.
+- Click weighted clusters to zoom, and click a source location or table row for details. Cluster labels count range observations, or matched segments with an ASN filter, not devices. Details show supporting ASN datasets, their original ranges and the geographic provider's native ASN.
 - Inspect versions, provider lineage and licenses; export JSON or copy the corresponding CLI command.
 - Use the responsive filter drawer on narrow screens. Map position and filters are retained in the URL hash.
 
@@ -58,7 +58,7 @@ The map covers **all matching observations**, independently of the table's first
 
 Street cartography comes from OpenFreeMap / OpenMapTiles / OpenStreetMap and needs a connection. `--offline map` uses bundled Natural Earth country geometry and Noto Sans glyphs, with no remote browser resources. Place lookup and IP queries stay local in both modes. Detailed cartography falls back to the local basemap if its resources fail. Provider license notices remain available in both modes.
 
-The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Source filters are repeated `source` parameters. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
+The read-only local API exposes `/api/status`, `/api/places?q=...`, `/api/search?lat=...&lon=...&radius_km=...` and API documentation at `/api/docs`. Geographic filters are repeated `source` parameters; ASN dataset filters are repeated `asn_source` parameters and require `asn`. The API validates finite coordinates, radius, family and ASN, rejects cross-origin requests/untrusted hostnames and bounds expensive concurrent queries. Query failures clear displayed results rather than leaving a stale export active.
 
 ## Manage sources
 
@@ -102,11 +102,31 @@ ipglobe near "London, GB" --radius 25km --format geojson > result.geojson
 ipglobe near "London, GB" --radius 25km --format cidr > ranges.txt 2> notices.txt
 ```
 
-The default limit is 100 **observations**, with the total and truncation flag reported. A result is an interval attributed to a location, not an individual device. Multiple sources, and sometimes one provider, have overlapping ranges. Counts are not unique addresses, hosts or people. CIDR export decomposes returned intervals without enumeration; exact duplicate CIDRs are removed, but overlapping blocks can remain. Preserve the notices and prefer JSON/CSV when distributing results with provenance.
+The default limit is 100 **range observations** (or **matched range segments** with `--asn`), with the total and truncation flag reported. A result is an interval attributed to a location, not an individual device. Multiple sources, and sometimes one provider, have overlapping ranges. Counts are not unique addresses, hosts or people. CIDR export decomposes returned intervals without enumeration; exact duplicate CIDRs are removed, but overlapping blocks can remain. Preserve the notices and prefer JSON/CSV when distributing results with provenance.
 
 JSON includes version, content fingerprint, coordinates, distance, raw provider accuracy, license, attribution and unavailable-source warnings. Distances use a spherical Earth (mean radius 6371.0088 km) and refer to reported city coordinates. Searches handle the antimeridian and poles. Unknown accuracy radii remain null; provider ratings are not converted into confidence percentages. Missing-city records are excluded from the spatial index. Valid coordinates such as `0,0` are not automatically rejected.
 
-`start_ip_context` contains network/country enrichment **for the first address only**. Its ASN must not be applied to the entire geographic interval. Native ASN fields remain separate. `--asn` filters only the geographic provider's native ASN; providers lacking that field will not match. No scans, probes or requests to returned IPs are performed.
+`start_ip_context` contains network/country enrichment **for the first returned address only**. It never supplies whole-range ASN attribution. Without `--asn`, the displayed `asn` and `organization` come from the geographic provider. No scans, probes or requests to returned IPs are performed.
+
+## ASN range filtering
+
+```bash
+ipglobe --offline near "Santiago, Chile" --radius 25km --asn 13335
+ipglobe --offline near "Santiago, Chile" --asn 13335 --source dbip-city --asn-source dbip-asn --format json
+ipglobe --offline near "Santiago, Chile" --asn 13335 --asn-source iptoasn --asn-source iplocate-asn --family ipv6
+```
+
+By default, `--asn` uses all **enabled, ready ASN datasets**: DB-IP ASN, IPtoASN, IPLocate ASN and ipscope. Repeat `--asn-source` to select a subset. Country-only datasets do not participate. If no ASN dataset is ready, the query fails with setup guidance instead of falling back to a native field. Existing downloads work immediately; no migration or redownload is required.
+
+The policy is **any selected ASN dataset**, not consensus. A provider can attribute a range differently from another provider or from the geographic dataset. Each geographic interval is intersected with the matching ASN intervals, using inclusive endpoints, and split wherever the supporting evidence changes. Holes stay excluded; adjacent geographic observations remain separate. Agreement adds evidence rather than duplicate rows. Neither IPv4 nor IPv6 addresses are enumerated.
+
+For example, a geographic range `.0–.255` intersected with matching ASN ranges `.64–.127` and `.192–.223` returns those two segments. It does not return the intervening hole or either outer tail.
+
+Filtered JSON/CSV/GeoJSON retain `geographic_start_ip`, `geographic_end_ip`, `geographic_observation_id`, `native_asn` and `native_organization`. `asn_matches` lists every supporting ASN interval with its provider, version, content fingerprint, organization, license and attribution. `asn` is the requested ASN. Differing organization labels remain in `asn_organizations`; the single `organization` field is empty when there is no unique label. CIDR export decomposes the clipped intervals.
+
+`total_observations` and complete map weights count the resulting **matched range segments**; `total_geographic_observations` counts the original geographic records that supplied them. `count_unit` makes that distinction explicit. Neither count measures unique addresses or independent confirmations. The table limit never limits map totals.
+
+ASN interval selections are cached in bounded process memory, keyed by the selected snapshot fingerprints and source metadata. Updates and source disabling change the selection. Older snapshots are scanned once per uncached ASN; new ASN imports include an ASN lookup index.
 
 ## Updates and recovery
 
@@ -131,11 +151,12 @@ python scripts/validate_real_data.py
 
 # With a running local map:
 python scripts/validate_map_data.py --url http://127.0.0.1:8765
+python scripts/validate_asn_data.py --url http://127.0.0.1:8765
 ```
 
 Browser assets are pinned in `frontend/package-lock.json` and bundled in the Python wheel with their license notices. To reproduce them, use Node.js 22+, run `npm ci --ignore-scripts` and `npm run vendor` inside `frontend/`. CI verifies that this produces the committed assets. The Playwright CLI check in `scripts/validate_map_browser.cjs` exercises real map interactions against a running server; run it with `playwright-cli --session ipglobe run-code --filename scripts/validate_map_browser.cjs` after opening the app in that session. Browser captures are stored under ignored `output/playwright/`.
 
-Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places and structured output. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
+Tests cover resume integrity, conditional updates, corrupt caches/files, preservation after failed updates, IPv6, radius boundaries, dateline/polar geometry, ambiguous places structured output, exact ASN intersections, nested ranges, gaps, provider disagreement, snapshot cache invalidation and clipped exports. The real-data audit compares indexed counts with an independent full scan of imported city locations. It validates import/query behavior, not the physical correctness of vendor geolocation. Retained receipts are in `docs/validation/`.
 
 ## Attribution and license
 
