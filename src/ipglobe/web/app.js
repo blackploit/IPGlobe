@@ -14,7 +14,7 @@ export let map = null;
 export const state = {lat: -33.4489, lon: -70.6693, radius: 25, family: 'both', asn: null, asnSource: '',
   sources: new Set(), label: 'Santiago, Chile', result: null, status: null, mode: 'offline'};
 let marker, popup, queryTimer, placesTimer, queryController, placesController;
-let queryVersion = 0, detailedStyle = null, detailedErrors = 0;
+let queryVersion = 0, detailedStyle = null, detailedErrors = 0, mapReady = false;
 let candidates = [], activeCandidate = -1;
 let basemapWarning = '', dataWarning = '';
 
@@ -81,7 +81,28 @@ function updateHash() {
   for (const source of state.sources) params.append('source', source);
   if (state.asn) params.set('asn', state.asn);
   if (state.asn && state.asnSource) params.set('asn_source', state.asnSource);
+  if (map) {
+    const center = map.getCenter();
+    params.set('view_lat', center.lat.toFixed(7)); params.set('view_lon', (((center.lng + 180) % 360 + 360) % 360 - 180).toFixed(7));
+    params.set('zoom', map.getZoom().toFixed(5));
+  }
   history.replaceState(null, '', `#${params}`);
+}
+
+function restoredCamera() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!['view_lat', 'view_lon', 'zoom'].every(key => params.has(key))) return null;
+  const lat = Number(params.get('view_lat')), lon = Number(params.get('view_lon')), zoom = Number(params.get('zoom'));
+  if (![lat, lon, zoom].every(Number.isFinite) || Math.abs(lat) > 85.051129 || Math.abs(lon) > 180 || zoom < 0 || zoom > 18) return null;
+  return {center: [lon, lat], zoom};
+}
+
+export function viewportBounds() {
+  const bounds = map.getBounds();
+  const wrap = longitude => ((longitude + 180) % 360 + 360) % 360 - 180;
+  const world = bounds.getEast() - bounds.getWest() >= 360;
+  return {west: world ? -180 : wrap(bounds.getWest()), south: Math.max(-90, bounds.getSouth()),
+    east: world ? 180 : wrap(bounds.getEast()), north: Math.min(90, bounds.getNorth())};
 }
 
 function restoreHash() {
@@ -220,10 +241,13 @@ function popupAt(coordinates, properties, row) {
   popup = new maplibre.Popup({maxWidth: '320px', offset: 16}).setLngLat(coordinates).setDOMContent(content).addTo(map);
 }
 
-function clearResults() {
-  state.result = null; popup?.remove();
-  map?.getSource('observations')?.setData(EMPTY);
-  map?.getSource('selected-range')?.setData(EMPTY);
+function clearResults(keepMap = false) {
+  state.result = null;
+  if (!keepMap) {
+    popup?.remove();
+    map?.getSource('observations')?.setData(EMPTY);
+    map?.getSource('selected-range')?.setData(EMPTY);
+  }
   $('observation-count').textContent = '—'; $('location-count').textContent = '—'; $('result-count').textContent = '0';
   $('count-unit').textContent = state.asn ? 'matched range segments' : 'range observations';
   $('count-note').textContent = state.asn ? 'Ranges are clipped to geographic and ASN boundaries.' : 'Overlapping geographic observations are counted separately.';
@@ -232,6 +256,7 @@ function clearResults() {
   for (const source of state.status?.sources || []) {const count = $(`count-${source.id}`); if (count && source.status === 'ready') count.textContent = '—';}
   $('empty-state').textContent = 'Updating the selected area…';
   $('results-caption').textContent = 'Updating';
+  $('summary-caption').textContent = 'Updating the visible area';
 }
 
 function invalidateInput(message) {
@@ -240,16 +265,27 @@ function invalidateInput(message) {
   $('empty-state').textContent = message; $('results-caption').textContent = 'Check the search controls';
 }
 
-function scheduleQuery(delay = 250) {
+function controlError() {
+  const radius = Number($('radius-input').value);
+  if (!Number.isFinite(radius) || radius < .1 || radius > 2000) return 'Choose a radius from 0.1 to 2,000 km.';
+  const asn = $('asn-input').value.trim().replace(/^AS/i, '');
+  if (asn && (!/^\d+$/.test(asn) || Number(asn) < 1 || Number(asn) > 4294967295)) return 'Enter an ASN from 1 to 4294967295.';
+  return null;
+}
+
+function scheduleQuery(delay = 250, viewportOnly = false) {
+  const error = controlError();
+  if (error) {invalidateInput(error); return;}
   queryVersion++; queryController?.abort(); clearTimeout(queryTimer);
-  clearResults(); updateCircle();
+  clearResults(viewportOnly); updateCircle();
   if (!state.sources.size) {
     setStatus('Select at least one geographic source.', 'error');
     $('empty-state').textContent = 'Select a source to see matching ranges.';
     $('results-caption').textContent = 'No sources selected';
     return;
   }
-  setStatus('Searching local snapshots', 'loading');
+  setStatus('Updating visible results', 'loading');
+  if (!mapReady || map.isMoving()) return;
   const version = queryVersion;
   queryTimer = setTimeout(() => runQuery(version), delay);
 }
@@ -259,6 +295,7 @@ async function runQuery(version) {
   queryController = new AbortController();
   const signal = queryController.signal;
   const params = new URLSearchParams({lat: state.lat, lon: state.lon, radius_km: state.radius, family: state.family, limit: '200'});
+  for (const [key, value] of Object.entries(viewportBounds())) params.set(key, value);
   for (const source of state.sources) params.append('source', source);
   if (state.asn) params.set('asn', state.asn);
   if (state.asn && state.asnSource) params.set('asn_source', state.asnSource);
@@ -278,7 +315,7 @@ async function runQuery(version) {
     state.result = result;
     map.getSource('observations')?.setData(result.map);
     renderResults(result); updateHash();
-    setStatus(result.total_observations ? 'Showing the complete search area' : 'No observations match these filters', result.total_observations ? 'success' : '');
+    setStatus(result.total_observations ? 'Showing results in the visible area' : 'No matches in the visible area', result.total_observations ? 'success' : '');
   } catch (error) {
     if (error.name === 'AbortError' || version !== queryVersion) return;
     clearResults(); setStatus(error.message, 'error'); $('empty-state').textContent = error.message; $('results-caption').textContent = 'Query unavailable';
@@ -290,12 +327,12 @@ function renderResults(result) {
   $('count-unit').textContent = result.count_unit;
   $('count-note').textContent = result.asn_filter ? `${number.format(result.total_geographic_observations)} original geographic observations · ASN agreement adds evidence, not duplicate segments.` : 'Overlapping geographic observations are counted separately.';
   $('location-count').textContent = number.format(result.map.total_locations);
-  $('summary-caption').textContent = `${state.radius.toLocaleString('en-US', {maximumFractionDigits: 1})} km radius · ${state.family === 'both' ? 'IPv4 + IPv6' : state.family.toUpperCase()}`;
+  $('summary-caption').textContent = `Visible within ${state.radius.toLocaleString('en-US', {maximumFractionDigits: 1})} km · ${state.family === 'both' ? 'IPv4 + IPv6' : state.family.toUpperCase()}`;
   $('result-count').textContent = number.format(result.total_observations);
-  $('results-caption').textContent = result.truncated ? `First ${result.returned} ranges · Map covers all matches` : `${result.returned} matching ranges`;
+  $('results-caption').textContent = result.truncated ? `First ${result.returned} of ${number.format(result.total_observations)} visible matches` : `${result.returned} visible matching ranges`;
   $('export-json').disabled = false; $('copy-command').disabled = false;
   $('empty-state').hidden = result.results.length > 0; $('ranges-table').hidden = !result.results.length;
-  $('empty-state').textContent = state.asn ? 'No matching ASN intervals in this area. Try another ASN dataset, ASN, or a wider radius.' : 'No observations match this area and these filters.';
+  $('empty-state').textContent = state.asn ? 'No matching ASN intervals in the visible area. Zoom out, fit the search area, or change the filters.' : 'No matches in the visible area within the search radius. Zoom out or fit the search area.';
   $('range-rows').replaceChildren();
   for (const row of result.results) {
     const tr = element('tr', undefined, 'range-row'); tr.tabIndex = 0;
@@ -421,7 +458,9 @@ function connectEvents() {
   $('results-toggle').addEventListener('click', () => {const open = $('results-toggle').getAttribute('aria-expanded') !== 'true'; $('results-toggle').setAttribute('aria-expanded', String(open)); $('results-body').hidden = !open; map?.resize();});
   $('export-json').addEventListener('click', () => {if (!state.result) return; const url = URL.createObjectURL(new Blob([JSON.stringify(state.result, null, 2)], {type: 'application/json'})); const link = element('a'); link.href = url; link.download = `ipglobe-${state.lat.toFixed(3)}-${state.lon.toFixed(3)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);});
   $('copy-command').addEventListener('click', async () => {
-    let command = `ipglobe${state.status.offline ? ' --offline' : ''} near --lat ${state.lat.toFixed(6)} --lon ${state.lon.toFixed(6)} --radius ${state.radius}km --family ${state.family}`;
+    let command = `ipglobe${state.status.offline ? ' --offline' : ''} near --lat ${state.result.query.latitude} --lon ${state.result.query.longitude} --radius ${state.result.query.radius_km}km --family ${state.result.query.family}`;
+    const bounds = state.result.query.bounds;
+    command += ` --bounds=${bounds.west},${bounds.south},${bounds.east},${bounds.north}`;
     for (const source of state.sources) command += ` --source ${source}`;
     if (state.asn) command += ` --asn ${state.asn}`;
     if (state.asn && state.asnSource) command += ` --asn-source ${state.asnSource}`;
@@ -436,7 +475,10 @@ async function init() {
   connectEvents();
   try {
     state.status = await api('/api/status'); restoreHash(); renderSources();
-    map = new maplibre.Map({container: 'map', style: offlineStyle(), center: [state.lon, state.lat], zoom: 8, attributionControl: false, maxZoom: 18});
+    const camera = restoredCamera();
+    map = new maplibre.Map({container: 'map', style: offlineStyle(), center: [state.lon, state.lat], zoom: 8, ...camera, attributionControl: false, maxZoom: 18,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0});
+    map.touchZoomRotate.disableRotation();
     map.addControl(new maplibre.NavigationControl({showCompass: false}), 'top-right');
     map.addControl(new maplibre.ScaleControl({unit: 'metric'}), 'bottom-left');
     map.addControl(new maplibre.AttributionControl({compact: true}), 'bottom-right');
@@ -445,7 +487,17 @@ async function init() {
     marker.on('drag', () => {const position = marker.getLngLat(); state.lat = position.lat; state.lon = position.lng; updateCircle();});
     marker.on('dragend', () => {const position = marker.getLngLat(); selectCenter(position.lat, position.lng, 'Selected location');});
     map.on('style.load', addMapLayers);
-    map.once('load', () => {fitSearch(); scheduleQuery(0); if (state.status.basemap_url) changeBasemap('detailed'); else {$('basemap-toggle').textContent = 'Offline basemap'; $('basemap-toggle').disabled = true;}});
+    map.on('movestart', () => {
+      if (!mapReady || controlError()) return;
+      queryVersion++; queryController?.abort(); clearTimeout(queryTimer);
+      clearResults(true); setStatus('Updating visible results', 'loading');
+    });
+    map.on('moveend', () => {if (mapReady) scheduleQuery(150, true);});
+    map.once('load', () => {
+      mapReady = true; if (!camera) fitSearch();
+      if (!map.isMoving()) scheduleQuery(0);
+      if (state.status.basemap_url) changeBasemap('detailed'); else {$('basemap-toggle').textContent = 'Offline basemap'; $('basemap-toggle').disabled = true;}
+    });
     map.on('error', event => {
       if (state.mode === 'detailed' && ++detailedErrors >= 3) {notice('Detailed cartography is unavailable. Switched to the bundled local basemap.', 'basemap'); changeBasemap('offline');}
       else if (state.mode === 'offline') notice('Some map graphics could not load. The range table remains available.', 'basemap');
