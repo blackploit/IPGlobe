@@ -115,7 +115,12 @@ def main():
         reference = Reference(manager)
         geographic = [s.id for s, _, _ in manager.snapshots(kind=("geographic",))]
         network = [s.id for s, _, _ in manager.snapshots(kind=("network",))]
-        assert len(geographic) == 3 and len(network) == 4, "Install all account-free snapshots first."
+        assert {"dbip-city", "ipapi", "ipgeo-community"} <= set(geographic), (
+            "Install all geographic snapshots first."
+        )
+        assert {"dbip-asn", "iptoasn", "iplocate-asn", "ipscope", "ipinfo"} <= set(network), (
+            "Install all account-free ASN snapshots first."
+        )
         cases = []
         for place, lat, lon in [("Santiago", -33.4489, -70.6693), ("London", 51.5074, -0.1278)]:
             for sid in geographic:
@@ -230,7 +235,12 @@ def main():
             )
         # Require positive matches on every geographic provider and every selected
         # ASN dataset; empty results alone cannot qualify the integration.
-        assert all(c["segments"] > 0 for c in checks[3:10])
+        assert all(c["segments"] > 0 for c in checks if c["case"].startswith("London / selected "))
+        assert all(
+            c["segments"] > 0
+            for c in checks
+            if c["case"].startswith("London /") and c["case"].endswith("any ASN dataset")
+        )
         print(
             json.dumps(
                 {

@@ -24,7 +24,8 @@ async (page) => {
   assert(await page.getByRole('combobox',{name:'ASN dataset',exact:true}).isDisabled(), 'ASN dataset control must explain its inactive state');
   await page.getByRole('textbox',{name:'Filter by ASN'}).fill('13335');
   const all = await settled({asn:13335});
-  assert(all.asn_filter.sources.length===4 && all.total_observations>0, 'Default ASN datasets failed');
+  const readyAsn = await page.evaluate(async()=>{const {state}=await import('/app.js');return state.status.sources.filter(s=>s.asn_dataset && s.enabled && s.status==='ready').map(s=>s.id).sort();});
+  assert(JSON.stringify(all.asn_filter.sources.map(s=>s.source).sort())===JSON.stringify(readyAsn) && all.total_observations>0, 'Default ASN datasets failed');
   assert(all.total_observations===all.map.features.reduce((a,f)=>a+f.properties.observations,0), 'ASN map lost segments');
   assert(all.total_geographic_observations===all.map.features.reduce((a,f)=>a+f.properties.geographic_observations,0), 'ASN map lost geographic parents');
   assert(await page.locator('#count-unit').textContent()==='matched range segments', 'Count unit is ambiguous');

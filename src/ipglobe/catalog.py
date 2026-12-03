@@ -92,55 +92,14 @@ SOURCES = {
             24 * 7,
         ),
         Source(
-            "ip2location",
-            "IP2Location LITE DB11",
-            "geographic",
-            "CC-BY-SA-4.0",
-            "https://www.ip2location.com/lite-terms",
-            "IP2Location — https://www.ip2location.com",
-            24,
-            blocked_reason="A free account and download token are required; this adapter is not available.",
-        ),
-        Source(
             "ipinfo",
-            "IPinfo Lite",
+            "IPinfo Lite (community mirror)",
             "network",
             "CC-BY-SA-4.0",
-            "https://ipinfo.io/developers/ipinfo-lite-database",
-            "IP address data powered by IPinfo — https://ipinfo.io",
+            "https://github.com/Alice39s/ipinfo-csv-lite",
+            "IP address data powered by IPinfo — https://ipinfo.io; distribution: Alice39s/ipinfo-csv-lite (community mirror)",
             24,
-            blocked_reason="A free account and download token are required; this adapter is not available.",
-        ),
-        Source(
-            "maxmind",
-            "MaxMind GeoLite",
-            "geographic",
-            "GeoLite EULA",
-            "https://www.maxmind.com/en/geolite/eula",
-            "MaxMind — https://www.maxmind.com",
-            24,
-            blocked_reason="An account, license key and applicable usage agreement are required.",
-        ),
-        Source(
-            "geofeeds",
-            "Operator geofeeds",
-            "geographic",
-            "Per-publisher terms",
-            "https://www.rfc-editor.org/rfc/rfc9632.html",
-            "Individual network operators",
-            24,
-            blocked_reason="Publisher authorization and reuse terms require individual review; no blanket open license.",
-        ),
-        Source(
-            "ip-api-dev",
-            "ip-api.dev datasets",
-            "geographic",
-            "CC-BY-4.0 plus upstream terms",
-            "https://github.com/ip-api-dev/free-datasets",
-            "ip-api.dev and its upstream sources",
-            24,
-            ("dbip-city", "geonames", "geofeeds"),
-            "Upstream geofeed/CAIDA terms need review; the observed public release is also stale.",
+            ("IPinfo Lite",),
         ),
     ]
 }
@@ -150,6 +109,52 @@ def resolve(source):
     sid = source.id
     if source.blocked_reason:
         raise IPGlobeError(source.blocked_reason)
+    if sid == "ipinfo":
+        repository = "Alice39s/ipinfo-csv-lite"
+        release = read_json(f"https://api.github.com/repos/{repository}/releases/latest")
+        if release.get("immutable") is not True or release.get("draft") or release.get("prerelease"):
+            raise IPGlobeError("The IPinfo community mirror must publish an immutable stable release.")
+        assets = {asset["name"]: asset for asset in release["assets"]}
+        dataset = assets["ipinfo-lite.csv.gz"]
+        digest = dataset.get("digest") or ""
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            raise IPGlobeError("The IPinfo mirror release is missing the dataset's SHA-256 digest.")
+        prefix = f"https://github.com/{repository}/releases/download/{release['tag_name']}/"
+        for name in ("ipinfo-lite.csv.gz", "checksums.txt", "LICENSE.DATABASE"):
+            if assets[name]["browser_download_url"] != prefix + name:
+                raise IPGlobeError("The IPinfo mirror changed its pinned release download channel.")
+        checksums = read_metadata(assets["checksums.txt"]["browser_download_url"], limit=16384)
+        hashes = re.findall(r"^([0-9a-f]{64})[ \t]+\*?ipinfo-lite\.csv\.gz$", checksums, re.MULTILINE)
+        if hashes != [digest.removeprefix("sha256:")]:
+            raise IPGlobeError("IPinfo mirror checksums disagree with the GitHub release digest.")
+        license_text = read_metadata(assets["LICENSE.DATABASE"]["browser_download_url"], limit=65536)
+        if "Attribution-ShareAlike 4.0 International" not in license_text:
+            raise IPGlobeError("The IPinfo mirror's database license changed; review the source.")
+        return Release(
+            release["tag_name"],
+            (
+                Artifact(
+                    "ipinfo-lite.csv.gz",
+                    dataset["browser_download_url"],
+                    "gz",
+                    sha256=hashes[0],
+                    size=dataset["size"],
+                ),
+            ),
+            {
+                "distribution": "community mirror",
+                "mirror_repository": repository,
+                "publisher": "IPinfo",
+                "publisher_homepage": "https://ipinfo.io/developers/ipinfo-lite-database",
+                "release_url": release["html_url"],
+                "release_id": release["id"],
+                "published_at": release["published_at"],
+                "immutable": True,
+                "checksums": checksums,
+                "license_text": license_text,
+                "origin_verification": "Mirror declaration and reviewed build pipeline; IPGlobe verifies mirror hashes, not an IPinfo signature.",
+            },
+        )
     if sid.startswith("dbip-"):
         kind = sid.split("-")[1]
         page = read_metadata(source.homepage)

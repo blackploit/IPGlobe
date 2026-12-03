@@ -211,6 +211,7 @@ def test_api_selects_asn_datasets_and_rejects_unusable_sources(installed):
         "iptoasn",
         "iplocate-asn",
         "ipscope",
+        "ipinfo",
     }
 
 

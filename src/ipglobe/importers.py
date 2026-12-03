@@ -146,6 +146,7 @@ def records(source, stream):
         "iplocate-country": {"network", "country_code"},
         "iplocate-asn": {"network", "asn", "org"},
         "ipscope": {"start_ip", "end_ip", "country_code", "asn"},
+        "ipinfo": {"cidr", "country_code", "continent_code", "as_number", "as_name"},
     }[sid]
     if not required.issubset(reader.fieldnames or []):
         raise ValueError(
@@ -177,6 +178,15 @@ def records(source, stream):
                 number(row["longitude"]),
                 asn(row["asn"]),
                 row.get("as_org", ""),
+            )
+        elif sid == "ipinfo":
+            network = row["cidr"]
+            if "/" in network:
+                start, end = network_bounds(network)
+            else:
+                start = end = pack_ip(network)
+            yield Record(
+                start, end, row["country_code"], asn=asn(row["as_number"]), organization=row["as_name"]
             )
         elif sid.startswith("iplocate-"):
             start, end = network_bounds(row["network"])
