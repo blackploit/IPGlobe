@@ -1,5 +1,7 @@
 # IPGlobe 0.1.0 qualification
 
+The newer interactive-map qualification is documented in [IPGlobe 0.2.0 map qualification](map-2026-12-02.md). The receipts below retain the original CLI milestone.
+
 Checked on December 2, 2026, on Linux with Python 3.12.3.
 
 - **27 automated tests passed**, including interactive terminal output isolation, valid/invalid HTTP resume, failed-update preservation, cache tampering, IPv6, radius boundaries, antimeridian/polar searches and place ambiguity.

@@ -99,7 +99,7 @@ SOURCES = {
             "https://www.ip2location.com/lite-terms",
             "IP2Location — https://www.ip2location.com",
             24,
-            blocked_reason="A free account and download token are required; not included in v0.1.",
+            blocked_reason="A free account and download token are required; this adapter is not available.",
         ),
         Source(
             "ipinfo",
@@ -109,7 +109,7 @@ SOURCES = {
             "https://ipinfo.io/developers/ipinfo-lite-database",
             "IP address data powered by IPinfo — https://ipinfo.io",
             24,
-            blocked_reason="A free account and download token are required; not included in v0.1.",
+            blocked_reason="A free account and download token are required; this adapter is not available.",
         ),
         Source(
             "maxmind",

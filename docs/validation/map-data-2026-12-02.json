@@ -1,0 +1,117 @@
+{
+  "checked_at": "2026-12-03T00:23:40.653180+00:00",
+  "cases": [
+    {
+      "case": "Santiago / all sources",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": null
+      },
+      "observations": 54689,
+      "source_locations": 1584,
+      "display_features": 1584,
+      "api_seconds": 0.0848,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / IPv6",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "ipv6",
+        "asn": null
+      },
+      "observations": 6652,
+      "source_locations": 393,
+      "display_features": 393,
+      "api_seconds": 0.0736,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    },
+    {
+      "case": "London / IPv4 / DB-IP",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 25.0,
+        "family": "ipv4",
+        "asn": null
+      },
+      "observations": 81350,
+      "source_locations": 3332,
+      "display_features": 3332,
+      "api_seconds": 0.7115,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    },
+    {
+      "case": "Santiago / native ASN",
+      "query": {
+        "latitude": -33.4489,
+        "longitude": -70.6693,
+        "radius_km": 25.0,
+        "family": "both",
+        "asn": 16509
+      },
+      "observations": 129,
+      "source_locations": 20,
+      "display_features": 20,
+      "api_seconds": 0.0316,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    },
+    {
+      "case": "London / larger radius",
+      "query": {
+        "latitude": 51.5074,
+        "longitude": -0.1278,
+        "radius_km": 100.0,
+        "family": "both",
+        "asn": null
+      },
+      "observations": 1020385,
+      "source_locations": 25007,
+      "display_features": 5531,
+      "api_seconds": 0.9949,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    },
+    {
+      "case": "Antimeridian",
+      "query": {
+        "latitude": 0.0,
+        "longitude": 179.9,
+        "radius_km": 250.0,
+        "family": "both",
+        "asn": null
+      },
+      "observations": 0,
+      "source_locations": 0,
+      "display_features": 0,
+      "api_seconds": 0.0171,
+      "matches_cli": true,
+      "all_map_weights_preserved": true
+    }
+  ],
+  "native_asn_tested": 16509,
+  "sources": [
+    {
+      "id": "ipgeo-community",
+      "version": "community-2026-11-30",
+      "snapshot": "00a5022d778742eb6625e2ce593e3212f4a23b3740f25cf42507aa483790cb6e",
+      "checked_at": "2026-12-02T22:47:49.499767+00:00",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "ipgeo / WhoisXML API; includes DB-IP Lite (CC-BY-4.0) and IPtoASN (PDDL) \u2014 https://github.com/whois-api-llc/ipgeo-community/blob/main/ATTRIBUTION.txt",
+      "upstream": [
+        "dbip-city",
+        "iptoasn"
+      ]
+    }
+  ],
+  "scope": "Real snapshot API/CLI equivalence and map aggregation, not physical geolocation accuracy."
+}

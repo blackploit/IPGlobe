@@ -112,3 +112,7 @@ def test_canonical_city_name_precedes_an_alias(tmp_path):
             INSERT INTO place_names VALUES ('london',1),('london',2);
         """)
     assert resolve_place(database, "London, GB")["id"] == 1
+    from ipglobe.query import place_candidates
+
+    candidates = place_candidates(database, "Lond, GB", prefix=True)
+    assert candidates and all(row["country"] == "GB" for row in candidates)

@@ -16,6 +16,7 @@ export const state = {lat: -33.4489, lon: -70.6693, radius: 25, family: 'both', 
 let marker, popup, queryTimer, placesTimer, queryController, placesController;
 let queryVersion = 0, detailedStyle = null, detailedErrors = 0;
 let candidates = [], activeCandidate = -1;
+let basemapWarning = '', dataWarning = '';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -44,9 +45,10 @@ function setStatus(text, kind = '') {
   target.append(document.createTextNode(text));
 }
 
-function notice(text) {
-  $('map-notice').textContent = text || '';
-  $('map-notice').hidden = !text;
+function notice(text, kind = 'data') {
+  if (kind === 'basemap') basemapWarning = text || ''; else dataWarning = text || '';
+  $('map-notice').textContent = [basemapWarning, dataWarning].filter(Boolean).join(' ');
+  $('map-notice').hidden = !basemapWarning && !dataWarning;
 }
 
 function showFilters(open) {
@@ -205,6 +207,7 @@ function clearResults() {
   $('observation-count').textContent = '—'; $('location-count').textContent = '—'; $('result-count').textContent = '0';
   $('export-json').disabled = true; $('copy-command').disabled = true;
   $('range-rows').replaceChildren(); $('ranges-table').hidden = true; $('empty-state').hidden = false;
+  for (const source of state.status?.sources || []) {const count = $(`count-${source.id}`); if (count && source.status === 'ready') count.textContent = '—';}
   $('empty-state').textContent = 'Updating the selected area…';
   $('results-caption').textContent = 'Updating';
 }
@@ -247,7 +250,6 @@ async function runQuery(version) {
     map.getSource('observations')?.setData(result.map);
     renderResults(result); updateHash();
     setStatus(result.total_observations ? 'Showing the complete search area' : 'No observations match these filters', result.total_observations ? 'success' : '');
-    if (result.unavailable_sources.length) notice(`${result.unavailable_sources.length} enabled dataset(s) need attention. Open Data & licenses for details.`);
   } catch (error) {
     if (error.name === 'AbortError' || version !== queryVersion) return;
     clearResults(); setStatus(error.message, 'error'); $('empty-state').textContent = error.message; $('results-caption').textContent = 'Query unavailable';
@@ -283,11 +285,14 @@ function renderResults(result) {
     const count = $(`count-${source.id}`);
     if (count && source.status === 'ready') count.textContent = compact.format(result.map.source_counts[source.id] || 0);
   }
-  if (result.map.grid_degrees) notice('Dense areas are grouped into bounded display cells. All observation counts are preserved; narrow the radius for individual source locations.');
+  const warnings = [];
+  if (result.map.grid_degrees) warnings.push('Dense areas are grouped into bounded display cells. All observation counts are preserved; narrow the radius for individual source locations.');
+  if (result.unavailable_sources.length) warnings.push(`${result.unavailable_sources.length} enabled dataset(s) need attention. Open Data & licenses for details.`);
+  notice(warnings.join(' '));
 }
 
 function selectCenter(lat, lon, label, skipQuery = false) {
-  state.lat = lat; state.lon = ((lon + 180) % 360 + 360) % 360 - 180; state.label = label;
+  state.lat = lat; state.lon = lon >= -180 && lon <= 180 ? lon : ((lon + 180) % 360 + 360) % 360 - 180; state.label = label;
   $('location-search').value = label; hideSuggestions(); syncControls(); updateCircle();
   popup?.remove();
   if (!skipQuery) {fitSearch(); scheduleQuery();}
@@ -346,7 +351,7 @@ async function changeBasemap(mode) {
     map.setStyle(mode === 'detailed' ? detailedStyle : offlineStyle());
     $('basemap-toggle').textContent = mode === 'detailed' ? 'Local basemap' : 'Street basemap';
     $('basemap-toggle').title = mode === 'detailed' ? 'Switch to bundled offline geography' : 'Load detailed OpenFreeMap cartography';
-  } catch (error) {notice(error.message || 'Street basemap unavailable. Local geography remains available.');}
+  } catch (error) {notice(error.message || 'Street basemap unavailable. Local geography remains available.', 'basemap');}
 }
 
 function connectEvents() {
@@ -406,10 +411,10 @@ async function init() {
     marker.on('drag', () => {const position = marker.getLngLat(); state.lat = position.lat; state.lon = position.lng; updateCircle();});
     marker.on('dragend', () => {const position = marker.getLngLat(); selectCenter(position.lat, position.lng, 'Selected location');});
     map.on('style.load', addMapLayers);
-    map.on('load', () => {fitSearch(); scheduleQuery(0); if (state.status.basemap_url) changeBasemap('detailed'); else {$('basemap-toggle').textContent = 'Offline basemap'; $('basemap-toggle').disabled = true;}});
+    map.once('load', () => {fitSearch(); scheduleQuery(0); if (state.status.basemap_url) changeBasemap('detailed'); else {$('basemap-toggle').textContent = 'Offline basemap'; $('basemap-toggle').disabled = true;}});
     map.on('error', event => {
-      if (state.mode === 'detailed' && ++detailedErrors >= 3) {notice('Detailed cartography is unavailable. Switched to the bundled local basemap.'); changeBasemap('offline');}
-      else if (state.mode === 'offline') notice('Some map graphics could not load. The range table remains available.');
+      if (state.mode === 'detailed' && ++detailedErrors >= 3) {notice('Detailed cartography is unavailable. Switched to the bundled local basemap.', 'basemap'); changeBasemap('offline');}
+      else if (state.mode === 'offline') notice('Some map graphics could not load. The range table remains available.', 'basemap');
       console.warn('Map resource:', event.error?.message || event.error);
     });
     map.on('click', async e => {
@@ -417,7 +422,7 @@ async function init() {
       const features = layers.length ? map.queryRenderedFeatures(e.point, {layers}) : [];
       if (features.length) {
         const feature = features[0];
-        if (feature.properties.cluster) {const zoom = await map.getSource('observations').getClusterExpansionZoom(feature.properties.cluster_id); map.easeTo({center: feature.geometry.coordinates, zoom, duration: reduceMotion ? 0 : 500});}
+        if (feature.properties.cluster) {const expansion = await map.getSource('observations').getClusterExpansionZoom(feature.properties.cluster_id); const zoom = Math.min(map.getMaxZoom(), Math.max(expansion, map.getZoom() + 1)); map.easeTo({center: feature.geometry.coordinates, zoom, duration: reduceMotion ? 0 : 500});}
         else popupAt(feature.geometry.coordinates, feature.properties);
       } else if (!e.originalEvent.target.closest('.maplibregl-marker')) selectCenter(e.lngLat.lat, e.lngLat.lng, 'Selected location');
     });
