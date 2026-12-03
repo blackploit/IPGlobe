@@ -4,6 +4,10 @@
 
 IPGlobe is a local-first CLI and interactive map for finding published IP range observations around a city or coordinates. It downloads account-free open datasets, builds spatial indexes and keeps each provider's observations and provenance separate.
 
+![IPGlobe interactive map with visible network clusters and matching ranges](docs/images/ipglobe-map.png)
+
+![IPGlobe command-line interface and available commands](docs/images/ipglobe-cli.png)
+
 Version **0.4.0** makes the map counters, source counts and result table follow the visible area, while retaining the shared CLI engine and exact ASN range filtering. The 2015 IpByGeo prototype is preserved at Git tag `legacy-ipbygeo-2015`.
 
 ## Install
